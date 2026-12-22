@@ -1,0 +1,45 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+import logging
+
+from fastapi import FastAPI
+
+from agent_fabric.api.router import api_router
+from agent_fabric.core.config import get_settings
+from agent_fabric.core.errors import register_exception_handlers
+
+settings = get_settings()
+logging.basicConfig(level=settings.log_level.upper())
+logger = logging.getLogger("agent_fabric")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Manage resources owned by the application process."""
+
+    logger.info("Starting %s in %s", settings.app_name, settings.environment)
+    app.state.started = True
+    try:
+        yield
+    finally:
+        app.state.started = False
+        logger.info("Stopping %s", settings.app_name)
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description="Governed agent execution platform",
+        docs_url="/docs" if settings.docs_enabled else None,
+        redoc_url="/redoc" if settings.docs_enabled else None,
+        openapi_url="/openapi.json" if settings.docs_enabled else None,
+        lifespan=lifespan,
+    )
+    app.state.started = False
+    app.include_router(api_router, prefix=settings.api_v1_prefix)
+    register_exception_handlers(app)
+    return app
+
+
+app = create_app()
