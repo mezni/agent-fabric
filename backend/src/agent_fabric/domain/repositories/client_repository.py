@@ -18,9 +18,7 @@ class ClientRepository:
         return result.scalar_one_or_none()
 
     async def list(self, *, limit: int = 100, offset: int = 0) -> list[Client]:
-        result = await self.session.execute(
-            select(Client).order_by(Client.name).limit(limit).offset(offset)
-        )
+        result = await self.session.execute(select(Client).order_by(Client.name).limit(limit).offset(offset))
         return list(result.scalars().all())
 
     async def add(self, client: Client) -> Client:

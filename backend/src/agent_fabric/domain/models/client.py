@@ -13,13 +13,7 @@ class Client(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     slug: Mapped[str] = mapped_column(String(80), nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(24), nullable=False, default="active", server_default="active"
-    )
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="active", server_default="active")
 
-    teams: Mapped[list["Team"]] = relationship(
-        back_populates="client", cascade="all, delete-orphan"
-    )
-    memberships: Mapped[list["Membership"]] = relationship(
-        back_populates="client", cascade="all, delete-orphan"
-    )
+    teams: Mapped[list["Team"]] = relationship(back_populates="client", cascade="all, delete-orphan")
+    memberships: Mapped[list["Membership"]] = relationship(back_populates="client", cascade="all, delete-orphan")

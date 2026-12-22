@@ -1,5 +1,4 @@
 """Establish Alembic migration baseline without domain tables."""
-
 from typing import Sequence, Union
 
 from alembic import op

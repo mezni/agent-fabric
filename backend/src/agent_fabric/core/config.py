@@ -25,9 +25,18 @@ class Settings(BaseSettings):
     database_pool_size: int = 5
     database_max_overflow: int = 10
     database_echo: bool = False
+    oidc_enabled: bool = False
+    oidc_issuer: str = ""
+    oidc_audience: str = ""
+    oidc_jwks_url: str = ""
+    oidc_algorithm: str = "RS256"
+    oidc_identity_provider: str = "entra_id"
+    oidc_jwks_cache_seconds: int = 300
+    oidc_clock_skew_seconds: int = 30
 
 
 @lru_cache
+
 def get_settings() -> Settings:
     """Return a cached settings instance for dependency injection."""
 

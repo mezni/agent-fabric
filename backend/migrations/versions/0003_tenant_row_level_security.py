@@ -3,7 +3,6 @@
 Revision ID: 0003_tenant_rls
 Revises: 0002_core_domain
 """
-
 from alembic import op
 
 revision = "0003_tenant_rls"

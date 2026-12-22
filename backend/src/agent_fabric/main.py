@@ -3,11 +3,13 @@ from contextlib import asynccontextmanager
 import logging
 
 from fastapi import FastAPI
+import httpx
 
 from agent_fabric.api.router import api_router
 from agent_fabric.core.config import get_settings
 from agent_fabric.core.errors import register_exception_handlers
 from agent_fabric.db.session import create_database_engine, create_session_factory
+from agent_fabric.security.oidc import OIDCVerifier
 
 settings = get_settings()
 logging.basicConfig(level=settings.log_level.upper())
@@ -21,11 +23,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_database_engine(settings)
     app.state.db_engine = engine
     app.state.session_factory = create_session_factory(engine)
+    http_client = httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=3.0))
+    app.state.http_client = http_client
+    app.state.oidc_verifier = OIDCVerifier(settings, http_client)
     app.state.started = True
     try:
         yield
     finally:
         app.state.started = False
+        await http_client.aclose()
         await engine.dispose()
         logger.info("Stopped %s", settings.app_name)
 

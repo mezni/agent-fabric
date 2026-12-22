@@ -85,3 +85,8 @@ Never commit `.env`, credentials, tokens, certificates or production configurati
 - Add tests with every implementation increment.
 - Use Alembic for all schema changes once database integration is introduced.
 - Do not add secrets to YAML agent definitions or source control.
+
+
+## BUILD-06 — IAM and Authentication
+
+See `README_BUILD_06.md` for OIDC configuration, migration, API usage and security boundaries.

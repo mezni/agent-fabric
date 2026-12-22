@@ -18,7 +18,6 @@ def test_engine_uses_configured_database_url():
     assert str(engine.url).startswith("sqlite+aiosqlite:")
     # Engine has no checked-out connection; disposal is covered by async integration tests.
     import asyncio
-
     asyncio.run(engine.dispose())
 
 
