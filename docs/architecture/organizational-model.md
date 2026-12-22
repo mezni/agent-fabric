@@ -1,206 +1,371 @@
-# P1-01 : Organizational Model
+# Organizational Model
 
-## Objectif
+**Project:** Agent Fabric  
+**Phase:** P1 — Core Platform & Identity  
+**Step:** P1-01 — Organizational Model  
+**Status:** Proposed — pending implementation validation
 
-Définir la structure organisationnelle d'Agent Fabric avant d'implémenter l'authentification, les autorisations et le contexte d'exécution.
+## 1. Purpose
 
-Cette étape établit les frontières d'isolation entre clients, environnements, workspaces et utilisateurs. Ces frontières seront ensuite appliquées par le backend et PostgreSQL RLS.
+The organizational model defines the structural boundaries used to organize users, clients, environments, and workspaces within Agent Fabric.
 
----
+It establishes the foundation for:
 
-## 1. Modèle organisationnel cible
+- Tenant isolation.
+- Workspace-level collaboration.
+- Environment separation.
+- User membership and role assignment.
+- Future authentication and authorization.
+- Resource ownership and audit attribution.
 
-Agent Fabric adopte une architecture single-tenant par client, avec plusieurs environnements et workspaces à l'intérieur de chaque instance client.
+This model is a foundational domain contract. Authentication and fine-grained authorization will be implemented in subsequent steps.
 
-### Distinctions importantes
-
-| Entité | Description |
-|---|---|
-| **Client** | Organisation cliente et frontière principale d'isolation |
-| **Environment** | Contexte de déploiement et d'exécution (DEV, TEST, PROD) |
-| **Workspace** | Espace de travail regroupant agents, workflows, modèles et ressources d'une équipe ou d'un projet |
-| **User** | Identité humaine authentifiée |
-| **WorkspaceMembership** | Relation entre un utilisateur et un workspace, avec un rôle attribué |
-
-**Note importante :** Un utilisateur peut appartenir à plusieurs workspaces et disposer de rôles différents dans chacun.
-
----
-
-## 2. Entités et responsabilités
+## 2. Domain Concepts
 
 ### 2.1 Client
 
-Représente l'organisation qui utilise Agent Fabric.
+A Client represents an organization or tenant using Agent Fabric.
 
-**Champs recommandés :**
+Responsibilities:
 
-| Champ | Type | Contrainte |
-|---|---|---|
-| `id` | UUID | PK |
-| `name` | VARCHAR(200) | NonNullable |
-| `slug` | VARCHAR(100) | UNIQUE, NonNullable |
-| `status` | ACTIVE \| SUSPENDED \| DELETED | Default: ACTIVE |
-| `created_at` | TIMESTAMP | NonNullable |
-| `updated_at` | TIMESTAMP | NonNullable |
+- Define the tenant boundary.
+- Own environments.
+- Provide the organizational scope for workspaces.
+- Support activation and suspension.
 
----
+A client is the top-level organizational entity.
 
 ### 2.2 Environment
 
-Les environnements sont indépendants dans leurs configurations et leurs politiques.
+An Environment represents a deployment or operational context belonging to a client.
 
-**Entité Environment :**
+Supported environment types:
 
-| Champ | Type | Contrainte |
-|---|---|---|
-| `id` | UUID | PK |
-| `client_id` | UUID | FK vers clients(id) |
-| `name` | VARCHAR(100) | NonNullable |
-| `type` | DEV \| TEST \| PROD | NonNullable |
-| `status` | ACTIVE \| SUSPENDED | Default: ACTIVE |
-| `created_at` | TIMESTAMP | NonNullable |
-| `updated_at` | TIMESTAMP | NonNullable |
+- DEV
+- TEST
+- PROD
 
-**Contraintes :**
+Rules:
 
-- `UNIQUE(client_id, name)`
-- `UNIQUE(client_id, type)`
-
-**Pour le MVP :** Un environnement de chaque type par client suffit.
-
----
+- Every environment belongs to exactly one client.
+- A client can have at most one environment of each type.
+- An environment cannot be associated with another client.
+- Environment status controls whether it is active or inactive.
 
 ### 2.3 Workspace
 
-Un workspace appartient à un client et à un environnement.
+A Workspace represents a collaboration and resource-management boundary inside an environment.
 
-**Entité Workspace :**
+Responsibilities:
 
-| Champ | Type | Contrainte |
-|---|---|---|
-| `id` | UUID | PK |
-| `client_id` | UUID | FK vers clients(id) |
-| `environment_id` | UUID | FK vers environments(id) |
-| `name` | VARCHAR(200) | NonNullable |
-| `slug` | VARCHAR(100) | NonNullable |
-| `description` | TEXT | Nullable |
-| `status` | ACTIVE \| ARCHIVED | Default: ACTIVE |
-| `created_at` | TIMESTAMP | NonNullable |
-| `updated_at` | TIMESTAMP | NonNullable |
+- Group users and their memberships.
+- Provide the organizational scope for projects, agents, workflows, and related resources.
+- Establish a boundary for future authorization policies.
 
-**Contraintes :**
+Rules:
 
-- `UNIQUE(environment_id, slug)`
-- **La relation entre `client_id` et `environment_id` doit être validée par une contrainte composite ou par une règle d'intégrité équivalente :** un workspace ne peut pas référencer un environnement d'un autre client.
-
----
+- Every workspace belongs to one client.
+- Every workspace belongs to one environment.
+- The environment must belong to the same client as the workspace.
+- A workspace slug must be unique within its environment.
+- A workspace can be active or archived.
 
 ### 2.4 User
 
-L'utilisateur représente une identité humaine, indépendamment de ses appartenances aux workspaces.
+A User represents an individual identity in Agent Fabric.
 
-**Entité User :**
+A user is independent of a specific client or workspace.
 
-| Champ | Type | Contrainte |
-|---|---|---|
-| `id` | UUID | PK |
-| `external_subject` | VARCHAR(255) | UNIQUE, Nullable |
-| `email` | VARCHAR(320) | UNIQUE |
-| `display_name` | VARCHAR(200) | NonNullable |
-| `status` | ACTIVE \| DISABLED | Default: ACTIVE |
-| `created_at` | TIMESTAMP | NonNullable |
-| `updated_at` | TIMESTAMP | NonNullable |
+Responsibilities:
 
-**Note :** `external_subject` permettra de rattacher ultérieurement l'utilisateur à Microsoft Entra ID.
+- Represent a human actor.
+- Participate in one or more workspaces.
+- Act as the identity associated with application operations.
 
-**Ne stocke pas** les mots de passe dans cette table si l'authentification est déléguée à Entra ID.
+Rules:
 
----
+- User email addresses are globally unique.
+- User status can be ACTIVE or DISABLED.
+- A disabled user must not be treated as an active workspace member for authorization purposes.
 
-### 2.5 WorkspaceMembership
+Authentication credentials and external identity-provider associations are outside the scope of P1-01.
 
-**Entité WorkspaceMembership :**
+### 2.5 Workspace Membership
 
-| Champ | Type | Contrainte |
-|---|---|---|
-| `id` | UUID | PK |
-| `workspace_id` | UUID | FK vers workspaces(id) |
-| `user_id` | UUID | FK vers users(id) |
-| `role` | OWNER \| ADMIN \| ARCHITECT \| DEVELOPER \| VIEWER | NonNullable |
-| `status` | ACTIVE \| SUSPENDED | Default: ACTIVE |
-| `created_at` | TIMESTAMP | NonNullable |
-| `updated_at` | TIMESTAMP | NonNullable |
+A WorkspaceMembership associates a user with a workspace and defines the user's workspace-level role.
 
-**Contrainte :**
+Supported roles:
 
-- `UNIQUE(workspace_id, user_id)`
+| Role | Intended responsibility |
+|---|---|
+| OWNER | Workspace ownership and privileged administration |
+| ADMIN | Workspace administration |
+| ARCHITECT | Architecture design and management |
+| DEVELOPER | Development and execution activities |
+| VIEWER | Read-only access |
 
-**Note :** Le rôle est attaché à l'appartenance au workspace, pas directement à l'utilisateur.
+Rules:
 
----
+- A user can have only one membership per workspace.
+- A membership belongs to exactly one workspace and one user.
+- A workspace must retain at least one active owner.
+- Only an authorized owner can assign or change an OWNER role.
+- An administrator cannot remove or demote an owner.
+- Membership roles are not global platform permissions.
 
-## 3. Relations entre les entités
+## 3. Domain Relationships
 
 ```mermaid
-flowchart LR
-    CLIENT(uuid|PK|id|name|slug|UK|status) 
-    ENVIRONMENT(uuid|PK|uuid|client_id|FK|name|type|status)
-    WORKSPACE(uuid|PK|uuid|client_id|FK|environment_id|FK|name|slug|status)
-    USER(uuid|PK|uuid|external_subject|UK|email|UK|display_name|status)
-    WORKSPACE_MEMBERSHIP(uuid|PK|uuid|workspace_id|FK|user_id|FK|role|status)
+erDiagram
+    CLIENT ||--o{ ENVIRONMENT : owns
+    CLIENT ||--o{ WORKSPACE : contains
+    ENVIRONMENT ||--o{ WORKSPACE : hosts
+    WORKSPACE ||--o{ WORKSPACE_MEMBERSHIP : has
+    USER ||--o{ WORKSPACE_MEMBERSHIP : participates
 
-    CLIENT -->|contains| ENVIRONMENT
-    ENVIRONMENT -->|hosts| WORKSPACE
-    WORKSPACE -->|belongs_to| CLIENT
-    USER -->|belongs_to| WORKSPACE_MEMBERSHIP
-    WORKSPACE -->|has| WORKSPACE_MEMBERSHIP
-    USER -->|shares| WORKSPACE_MEMBERSHIP
+    CLIENT {
+        uuid id PK
+        string name
+        string slug
+        string status
+    }
+
+    ENVIRONMENT {
+        uuid id PK
+        uuid client_id FK
+        string name
+        string type
+        string status
+    }
+
+    WORKSPACE {
+        uuid id PK
+        uuid client_id FK
+        uuid environment_id FK
+        string name
+        string slug
+        string status
+    }
+
+    USER {
+        uuid id PK
+        string email UK
+        string display_name
+        string status
+    }
+
+    WORKSPACE_MEMBERSHIP {
+        uuid id PK
+        uuid workspace_id FK
+        uuid user_id FK
+        string role
+    }
 ```
 
----
+## 4. Data Integrity Constraints
 
-## 4. Règles d'architecture et de sécurité
+The database is responsible for enforcing structural integrity, even when application-level validation is bypassed.
 
-Ces règles sont obligatoires dès le premier modèle de données.
+### 4.1 Referential Integrity
 
-1. Un workspace appartient à un seul client.
-2. Un workspace appartient à un seul environnement.
-3. Un utilisateur peut appartenir à plusieurs workspaces.
-4. Une appartenance possède un seul rôle principal.
-5. Un utilisateur désactivé ne peut pas lancer d'exécution.
-6. Un workspace suspendu ne peut pas accepter de nouvelles exécutions.
-7. Le client et le workspace actifs sont déterminés par le contexte authentifié côté serveur.
-8. Un agent ne peut jamais choisir lui-même son `client_id`, son `user_id` ou ses permissions.
-9. Les identifiants fournis par le frontend ne constituent jamais une preuve d'autorisation.
-10. Toute requête métier doit être exécutée dans un contexte organisationnel validé.
+- Environment references an existing Client.
+- Workspace references an existing Client and Environment.
+- WorkspaceMembership references an existing Workspace and User.
+- Workspace client and environment must belong to the same client.
 
-**Décision importante :** Le modèle organisationnel et le RBAC sont deux responsabilités distinctes. L'appartenance indique où l'utilisateur travaille ; le RBAC détermine ce qu'il a le droit d'y faire.
+The workspace-to-environment relationship uses a composite foreign key to prevent cross-client associations.
 
----
+### 4.2 Uniqueness
 
-## 5. Structure des fichiers à créer
-
-Dans `backend/src/agent_fabric/modules/` :
-
-```
-modules/
-└── organization/
-    ├── __init__.py
-    ├── models.py
-    ├── schemas.py
-    ├── repository.py
-    ├── service.py
-    └── exceptions.py
-```
-
-### Responsabilités par fichier
-
-| Fichier | Responsabilité |
+| Constraint | Scope |
 |---|---|
-| `models.py` | Modèles SQLAlchemy |
-| `schemas.py` | Schémas Pydantic |
-| `repository.py` | Accès aux données |
-| `service.py` | Règles métier |
-| `exceptions.py` | Exceptions du domaine |
+| Client slug | Global |
+| User email | Global |
+| Environment type | Per client |
+| Workspace slug | Per environment |
+| Workspace membership | Per user and workspace |
 
-Les routes API seront ajoutées dans une étape suivante, après stabilisation des contrats du domaine.
+### 4.3 Lifecycle Constraints
+
+- Suspended clients must not be used for new operational activities.
+- Inactive environments must not receive new workspaces or executions.
+- Archived workspaces must not accept new operational activities.
+- Disabled users must not be granted active access.
+- A workspace must always retain at least one active owner.
+
+The application service enforces lifecycle transitions; database constraints enforce structural integrity.
+
+## 5. Application Architecture
+
+The organizational module follows a layered structure.
+
+```text
+organization/
+├── __init__.py
+├── models.py
+├── schemas.py
+├── repository.py
+├── service.py
+└── exceptions.py
+```
+
+### Models
+
+Responsibilities:
+
+- Define SQLAlchemy entities.
+- Define relationships.
+- Define database constraints and indexes.
+- Represent persisted organizational state.
+
+### Schemas
+
+Responsibilities:
+
+- Validate incoming data.
+- Define API input and output contracts.
+- Prevent unexpected fields.
+- Serialize ORM entities into response objects.
+
+### Repository
+
+Responsibilities:
+
+- Encapsulate database queries.
+- Apply resource-scoping filters.
+- Provide persistence operations.
+- Avoid owning business transactions.
+
+Repositories must not independently commit business operations.
+
+### Service
+
+Responsibilities:
+
+- Implement organizational use cases.
+- Enforce business invariants.
+- Coordinate repository operations.
+- Manage transaction boundaries.
+- Convert database integrity errors into domain-level exceptions.
+
+### Exceptions
+
+Responsibilities:
+
+- Define explicit domain errors.
+- Distinguish missing resources, duplicate resources, invalid operations, and ownership violations.
+- Avoid exposing raw database errors through the API.
+
+## 6. Security Considerations
+
+### 6.1 Tenant Isolation
+
+Every workspace belongs to a client and an environment.
+
+Queries involving workspaces must be scoped to the relevant organizational context.
+
+The client or workspace scope must be derived from a trusted, authenticated execution context in future authentication and authorization layers. It must not be trusted merely because a client identifier was supplied by the frontend.
+
+### 6.2 Authorization
+
+Workspace roles provide the basis for workspace-level authorization.
+
+However:
+
+- Membership is not authentication.
+- A role is not a global permission.
+- An agent cannot grant itself permissions.
+- Future tool execution must verify authorization independently.
+- Authorization decisions must be enforced by backend services.
+
+P1-01 defines organizational roles but does not implement the complete RBAC or policy engine.
+
+### 6.3 Identity Lifecycle
+
+A disabled user must not be considered an active participant.
+
+Future authentication must verify that the user exists and is active before issuing an authenticated session.
+
+### 6.4 Auditability
+
+Organizational operations should be auditable, including:
+
+- Client creation and status changes.
+- Environment creation and status changes.
+- Workspace creation, updates, and archival.
+- Membership creation and removal.
+- Role assignments and changes.
+- Ownership transfers.
+
+Audit event implementation is handled by the platform observability and governance phases.
+
+## 7. Transactional Requirements
+
+The following operations must be atomic:
+
+- Workspace creation and initial owner assignment.
+- Membership role changes and ownership validation.
+- Membership removal and last-owner validation.
+
+The service layer owns transaction boundaries.
+
+Concurrency-sensitive ownership operations must use database locking or an equivalent concurrency-control mechanism. Application-level checks alone are insufficient to prevent concurrent removal of the last owners.
+
+PostgreSQL integration tests are required to validate the relevant constraints and locking behavior.
+
+## 8. Database and Migration Strategy
+
+- PostgreSQL is the source of truth.
+- SQLAlchemy 2.x is used for ORM mapping.
+- Alembic manages schema evolution.
+- UUIDs identify domain entities.
+- Timestamps use timezone-aware values.
+- Database constraints enforce referential integrity and uniqueness.
+- Production schema changes must be delivered through reviewed migrations.
+
+`Base.metadata.create_all()` is reserved for isolated tests and must not replace production migrations.
+
+## 9. Out of Scope
+
+The following capabilities are intentionally excluded from P1-01:
+
+- Authentication and token issuance.
+- External identity-provider integration.
+- Global RBAC and permission catalog.
+- Policy engine integration.
+- API endpoint implementation, unless explicitly included in a later step.
+- Project, agent, workflow, and execution domain models.
+- Audit event infrastructure.
+
+These capabilities will build on the organizational foundation.
+
+## 10. Validation Checklist
+
+Before considering P1-01 complete, validate:
+
+- [ ] All five entities are implemented.
+- [ ] SQLAlchemy relationships initialize successfully.
+- [ ] Composite client/environment integrity is enforced.
+- [ ] Uniqueness constraints work in PostgreSQL.
+- [ ] Workspace creation and initial owner assignment are atomic.
+- [ ] Last active owner cannot be removed.
+- [ ] Concurrent ownership changes are protected.
+- [ ] Role assignment restrictions are enforced.
+- [ ] Unit and repository tests pass.
+- [ ] PostgreSQL integration tests pass.
+- [ ] Alembic migration checks pass.
+- [ ] Ruff checks and formatting pass.
+- [ ] No production path relies on `create_all()`.
+
+## 11. Completion Criteria
+
+P1-01 is complete when the organizational model is implemented, documented, covered by automated tests, and validated against PostgreSQL.
+
+Until the validation checklist has been executed successfully, the implementation status remains **pending validation**.
+
+## 12. Next Step
+
+**P1-01 Final Review**
+
+Review the organizational model implementation, resolve outstanding integrity and security issues, validate migrations and tests, and confirm readiness before starting P1-02 Authentication.
+
