@@ -1,24 +1,30 @@
-# Agent Fabric Backend
+# Agent Fabric Backend — BUILD-03
 
-## Run locally
+BUILD-03 introduces the asynchronous PostgreSQL persistence foundation.
+
+## Database setup
+
+The backend expects PostgreSQL to be available at the URL configured by
+`AGENT_FABRIC_DATABASE_URL`. Copy `.env.example` to `.env` and adjust credentials.
+
+Install dependencies and initialize migrations:
 
 ```bash
 uv sync --all-groups
+uv run alembic upgrade head
+```
+
+Generate a migration after adding ORM models:
+
+```bash
+uv run alembic revision --autogenerate -m "describe schema change"
+uv run alembic upgrade head
+```
+
+Run backend:
+
+```bash
 uv run uvicorn agent_fabric.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-## Configuration
-
-Copy `.env.example` to `.env`. Settings use the `AGENT_FABRIC_` environment prefix.
-
-## Operations endpoints
-
-- `GET /api/v1/health/live`: process liveness.
-- `GET /api/v1/health/ready`: application startup readiness. External dependency checks will be added with those integrations.
-
-## Quality checks
-
-```bash
-uv run ruff check .
-uv run pytest
-```
+Readiness checks PostgreSQL connectivity. Liveness only checks that the API process responds.

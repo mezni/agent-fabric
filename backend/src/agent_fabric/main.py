@@ -1,12 +1,13 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-import logging
 
 from fastapi import FastAPI
 
 from agent_fabric.api.router import api_router
 from agent_fabric.core.config import get_settings
 from agent_fabric.core.errors import register_exception_handlers
+from agent_fabric.db.session import create_database_engine, create_session_factory
 
 settings = get_settings()
 logging.basicConfig(level=settings.log_level.upper())
@@ -15,15 +16,18 @@ logger = logging.getLogger("agent_fabric")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Manage resources owned by the application process."""
-
+    """Create and dispose process-scoped database resources."""
     logger.info("Starting %s in %s", settings.app_name, settings.environment)
+    engine = create_database_engine(settings)
+    app.state.db_engine = engine
+    app.state.session_factory = create_session_factory(engine)
     app.state.started = True
     try:
         yield
     finally:
         app.state.started = False
-        logger.info("Stopping %s", settings.app_name)
+        await engine.dispose()
+        logger.info("Stopped %s", settings.app_name)
 
 
 def create_app() -> FastAPI:

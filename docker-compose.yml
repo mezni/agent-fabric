@@ -1,0 +1,45 @@
+
+name: agent-fabric
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: agent-fabric-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agent_fabric}
+      POSTGRES_USER: ${POSTGRES_USER:-agent_fabric}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - agent_fabric_postgres_data:/var/lib/postgresql/data
+
+    networks:
+      - agent_fabric_database
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  agent_fabric_postgres_data:
+    name: agent_fabric_postgres_data
+
+networks:
+  agent_fabric_database:
+    name: agent_fabric_database
+    driver: bridge
+    internal: true
+

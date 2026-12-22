@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     docs_enabled: bool = True
     cors_origins: list[str] = Field(default_factory=list)
+    database_url: str = "postgresql+asyncpg://agent_fabric:agent_fabric@localhost:5432/agent_fabric"
+    database_pool_size: int = 5
+    database_max_overflow: int = 10
+    database_echo: bool = False
 
 
 @lru_cache
