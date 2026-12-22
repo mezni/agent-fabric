@@ -2,6 +2,7 @@
 """SQLAlchemy models for Agent Fabric's organizational domain."""
 
 from __future__ import annotations
+from agent_fabric.infrastructure.database.base import Base
 
 import uuid
 from datetime import datetime
