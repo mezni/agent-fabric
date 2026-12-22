@@ -28,7 +28,6 @@ class Settings(BaseSettings):
 
 
 @lru_cache
-
 def get_settings() -> Settings:
     """Return a cached settings instance for dependency injection."""
 

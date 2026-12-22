@@ -15,7 +15,9 @@ async def liveness() -> dict[str, str]:
 async def readiness(request: Request) -> dict[str, str]:
     """Check startup state and database connectivity."""
     if not request.app.state.started:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Application is starting")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Application is starting"
+        )
 
     try:
         async with request.app.state.db_engine.connect() as connection:
