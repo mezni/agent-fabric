@@ -93,6 +93,16 @@ services:
         condition: service_healthy
     networks:
       - agent-fabric
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   frontend:
     build:
@@ -103,10 +113,11 @@ services:
       VITE_API_PROXY_TARGET: http://backend:8000
     ports:
       - "127.0.0.1:5173:5173"
-    depends_on:
-      - backend
     networks:
       - agent-fabric
+    depends_on:
+      backend:
+        condition: service_healthy
 
 networks:
   agent-fabric:
