@@ -4,6 +4,7 @@ These tests verify SQLAlchemy model behavior and PostgreSQL integrity constraint
 Each test is self-contained with its own data to ensure isolation.
 """
 
+import os
 import uuid
 
 import pytest
@@ -18,15 +19,33 @@ from agent_fabric.modules.organization.models import (
     WorkspaceMembership,
 )
 
+pytestmark = pytest.mark.integration
+
 
 @pytest.fixture(scope="function")
-def db_session():
-    """Get a database session for each test function.
+def db_session(postgres_engine):
+    """Provide an isolated PostgreSQL session per test.
 
-    Creates all tables at start and drops them after the test to ensure isolation.
+    Prefers the shared postgres_engine (TEST_DATABASE_URL). Falls back to the
+    app-configured DATABASE_URL when TEST_DATABASE_URL is not set, so existing
+    local workflows keep working.
     """
     from agent_fabric.infrastructure.database.base import Base
     from agent_fabric.infrastructure.database.session import get_engine, get_session_factory
+    from sqlalchemy.orm import Session
+
+    if postgres_engine is not None:
+        Base.metadata.drop_all(postgres_engine)
+        Base.metadata.create_all(postgres_engine)
+        with Session(postgres_engine, expire_on_commit=False) as session:
+            yield session
+            session.rollback()
+        Base.metadata.drop_all(postgres_engine)
+        return
+
+    # Fallback: use DATABASE_URL (legacy/local). Skip if not configured.
+    if not os.getenv("DATABASE_URL"):
+        pytest.skip("TEST_DATABASE_URL or DATABASE_URL must be configured for integration tests.")
 
     engine = get_engine()
     Base.metadata.create_all(bind=engine)

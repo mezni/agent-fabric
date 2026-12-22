@@ -410,12 +410,13 @@ class OrganizationService:
         workspace_id: UUID,
         excluded_user_id: UUID,
     ) -> None:
-        memberships = self.repository.list_memberships(workspace_id)
+        # PostgreSQL locks the owner rows until the transaction commits
+        # or rolls back. This serializes concurrent owner removals.
+        owner_memberships = self.repository.list_owner_memberships_for_update(workspace_id)
 
-        for membership in memberships:
+        for membership in owner_memberships:
             if (
                 membership.user_id != excluded_user_id
-                and membership.role == WorkspaceRole.OWNER.value
                 and membership.user.status == UserStatus.ACTIVE.value
             ):
                 return

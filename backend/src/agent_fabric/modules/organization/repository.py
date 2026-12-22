@@ -224,6 +224,22 @@ class OrganizationRepository:
         self.session.delete(membership)
         self.session.flush()
 
+    def list_owner_memberships_for_update(
+        self,
+        workspace_id: UUID,
+    ) -> list[WorkspaceMembership]:
+        """Lock workspace owner memberships until transaction completion."""
+        statement = (
+            select(WorkspaceMembership)
+            .where(
+                WorkspaceMembership.workspace_id == workspace_id,
+                WorkspaceMembership.role == "OWNER",
+            )
+            .order_by(WorkspaceMembership.id)
+            .with_for_update()
+        )
+        return list(self.session.scalars(statement).all())
+
     # ------------------------------------------------------------------
     # Persistence helpers
     # ------------------------------------------------------------------
