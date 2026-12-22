@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import datetime, timezone
 
@@ -27,12 +26,8 @@ class Client(Base):
         default=uuid.uuid4,
     )
     name: Mapped[str] = mapped_column(String(200), nullable=False)
-    slug: Mapped[str] = mapped_column(
-        String(100), unique=True, nullable=False
-    )
-    status: Mapped[str] = mapped_column(
-        String(20), default="ACTIVE", nullable=False
-    )
+    slug: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
@@ -62,9 +57,7 @@ class Environment(Base):
     )
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     type: Mapped[str] = mapped_column(String(20), nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(20), default="ACTIVE", nullable=False
-    )
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
@@ -102,9 +95,7 @@ class Workspace(Base):
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     slug: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(
-        String(20), default="ACTIVE", nullable=False
-    )
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
@@ -123,18 +114,10 @@ class User(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
-    external_subject: Mapped[str | None] = mapped_column(
-        String(255), unique=True
-    )
-    email: Mapped[str] = mapped_column(
-        String(320), unique=True, nullable=False
-    )
-    display_name: Mapped[str] = mapped_column(
-        String(200), nullable=False
-    )
-    status: Mapped[str] = mapped_column(
-        String(20), default="ACTIVE", nullable=False
-    )
+    external_subject: Mapped[str | None] = mapped_column(String(255), unique=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False)
+    display_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
@@ -148,9 +131,7 @@ class User(Base):
 
 class WorkspaceMembership(Base):
     __tablename__ = "workspace_memberships"
-    __table_args__ = (
-        UniqueConstraint("workspace_id", "user_id"),
-    )
+    __table_args__ = (UniqueConstraint("workspace_id", "user_id"),)
 
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,
@@ -164,12 +145,8 @@ class WorkspaceMembership(Base):
         ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    role: Mapped[str] = mapped_column(
-        String(30), nullable=False
-    )
-    status: Mapped[str] = mapped_column(
-        String(20), default="ACTIVE", nullable=False
-    )
+    role: Mapped[str] = mapped_column(String(30), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
@@ -179,4 +156,3 @@ class WorkspaceMembership(Base):
         onupdate=utc_now,
         nullable=False,
     )
-
