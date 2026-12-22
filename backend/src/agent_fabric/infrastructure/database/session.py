@@ -1,4 +1,3 @@
-
 """SQLAlchemy engine and session management."""
 
 from collections.abc import Generator
@@ -62,4 +61,3 @@ def dispose_database_engine() -> None:
         get_engine().dispose()
         get_engine.cache_clear()
         get_session_factory.cache_clear()
-

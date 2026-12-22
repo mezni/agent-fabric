@@ -1,4 +1,3 @@
-
 """Shared SQLAlchemy declarative base and metadata conventions."""
 
 from sqlalchemy import MetaData
@@ -18,4 +17,3 @@ class Base(DeclarativeBase):
     """Base class shared by all Agent Fabric ORM models."""
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
-

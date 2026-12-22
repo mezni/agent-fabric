@@ -1,13 +1,10 @@
-
 """SQLAlchemy models for Agent Fabric's organizational domain."""
 
 from __future__ import annotations
-from agent_fabric.infrastructure.database.base import Base
 
 import uuid
 from datetime import datetime
 from enum import StrEnum
-from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -190,7 +187,9 @@ class Environment(Base):
     )
     workspaces: Mapped[list[Workspace]] = relationship(
         back_populates="environment",
-        foreign_keys="Workspace.environment_id,Workspace.client_id",
+        foreign_keys="Workspace.environment_id",
+        primaryjoin="Environment.id == Workspace.environment_id",
+        viewonly=True,
     )
 
 
@@ -268,7 +267,9 @@ class Workspace(Base):
     )
     environment: Mapped[Environment] = relationship(
         back_populates="workspaces",
-        foreign_keys=[environment_id, client_id],
+        foreign_keys=[environment_id],
+        primaryjoin="and_(Workspace.environment_id == Environment.id, Workspace.client_id == Environment.client_id)",
+        overlaps="workspaces",
     )
     memberships: Mapped[list[WorkspaceMembership]] = relationship(
         back_populates="workspace",
@@ -330,6 +331,11 @@ class User(Base):
     )
 
 
+class WorkspaceMembershipStatus(StrEnum):
+    ACTIVE = "ACTIVE"
+    SUSPENDED = "SUSPENDED"
+
+
 class WorkspaceMembership(Base):
     """Associates a user with a workspace and an assigned role."""
 
@@ -344,6 +350,10 @@ class WorkspaceMembership(Base):
         CheckConstraint(
             "role IN ('OWNER', 'ADMIN', 'ARCHITECT', 'DEVELOPER', 'VIEWER')",
             name="ck_workspace_memberships_role",
+        ),
+        CheckConstraint(
+            "status IN ('ACTIVE', 'SUSPENDED')",
+            name="ck_workspace_memberships_status",
         ),
         Index("ix_workspace_memberships_user_id", "user_id"),
     )
@@ -369,6 +379,12 @@ class WorkspaceMembership(Base):
         default=WorkspaceRole.VIEWER.value,
         server_default=WorkspaceRole.VIEWER.value,
     )
+    status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=WorkspaceMembershipStatus.ACTIVE.value,
+        server_default=WorkspaceMembershipStatus.ACTIVE.value,
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -390,4 +406,3 @@ class WorkspaceMembership(Base):
         back_populates="memberships",
         foreign_keys=[user_id],
     )
-
