@@ -1,7 +1,8 @@
+name: agent-fabric
+
 services:
   postgres:
     image: postgres:16
-    container_name: agent-fabric-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
@@ -11,6 +12,8 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - agent-fabric
     healthcheck:
       test:
         - CMD-SHELL
@@ -22,7 +25,6 @@ services:
 
   rabbitmq:
     image: rabbitmq:4-management
-    container_name: agent-fabric-rabbitmq
     restart: unless-stopped
     hostname: agent-fabric-rabbitmq
     environment:
@@ -33,6 +35,8 @@ services:
       - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - agent-fabric
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -42,7 +46,6 @@ services:
 
   rustfs:
     image: rustfs/rustfs:latest
-    container_name: agent-fabric-rustfs
     restart: unless-stopped
     environment:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?RUSTFS_ACCESS_KEY is required}
@@ -57,6 +60,8 @@ services:
       - "127.0.0.1:${RUSTFS_CONSOLE_PORT:-9001}:9001"
     volumes:
       - rustfs_data:/data
+    networks:
+      - agent-fabric
     healthcheck:
       test:
         - CMD-SHELL
@@ -65,6 +70,47 @@ services:
       timeout: 5s
       retries: 5
       start_period: 40s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      RUSTFS_ENDPOINT_URL: http://rustfs:9000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    networks:
+      - agent-fabric
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - agent-fabric
+
+networks:
+  agent-fabric:
+    driver: bridge
 
 volumes:
   postgres_data:

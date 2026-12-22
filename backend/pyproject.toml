@@ -2,7 +2,6 @@
 name = "agent-fabric-backend"
 version = "0.1.0"
 description = "Backend API for Agent Fabric"
-readme = "README.md"
 authors = [
     { name = "M.Mezni", email = "mamezni@gmail.com" }
 ]

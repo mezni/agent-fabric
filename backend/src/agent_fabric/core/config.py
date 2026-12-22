@@ -1,11 +1,11 @@
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file="../.env",
         case_sensitive=False,
         extra="ignore",
     )
@@ -22,8 +22,6 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        from sqlalchemy import URL
-
         return URL.create(
             drivername="postgresql+psycopg",
             username=self.postgres_user,
@@ -31,7 +29,7 @@ class Settings(BaseSettings):
             host=self.postgres_host,
             port=self.postgres_port,
             database=self.postgres_db,
-        ).render_as_string(hide_password=False)
+        )
 
 
 @lru_cache
