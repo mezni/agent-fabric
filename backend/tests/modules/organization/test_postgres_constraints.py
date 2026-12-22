@@ -8,7 +8,6 @@ from agent_fabric.modules.organization.models import (
     Workspace,
 )
 
-
 pytestmark = pytest.mark.integration
 
 

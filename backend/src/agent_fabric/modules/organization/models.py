@@ -14,6 +14,7 @@ from sqlalchemy import (
     Index,
     String,
     UniqueConstraint,
+    column,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -268,7 +269,10 @@ class Workspace(Base):
     environment: Mapped[Environment] = relationship(
         back_populates="workspaces",
         foreign_keys=[environment_id],
-        primaryjoin="and_(Workspace.environment_id == Environment.id, Workspace.client_id == Environment.client_id)",
+        primaryjoin=(
+            "and_(Workspace.environment_id == Environment.id, "
+            "Workspace.client_id == Environment.client_id)"
+        ),
         overlaps="workspaces",
     )
     memberships: Mapped[list[WorkspaceMembership]] = relationship(
@@ -284,6 +288,11 @@ class User(Base):
 
     __table_args__ = (
         UniqueConstraint("email", name="uq_users_email"),
+        Index(
+            "uq_users_email_lower",
+            func.lower(column("email")),
+            unique=True,
+        ),
         CheckConstraint(
             "length(trim(email)) > 0",
             name="ck_users_email_not_empty",

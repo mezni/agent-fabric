@@ -30,9 +30,10 @@ def db_session(postgres_engine):
     app-configured DATABASE_URL when TEST_DATABASE_URL is not set, so existing
     local workflows keep working.
     """
+    from sqlalchemy.orm import Session
+
     from agent_fabric.infrastructure.database.base import Base
     from agent_fabric.infrastructure.database.session import get_engine, get_session_factory
-    from sqlalchemy.orm import Session
 
     if postgres_engine is not None:
         Base.metadata.drop_all(postgres_engine)

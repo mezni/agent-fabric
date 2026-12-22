@@ -1,8 +1,8 @@
 """SQLAlchemy engine and session management."""
 
+import os
 from collections.abc import Generator
 from functools import lru_cache
-import os
 
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session, sessionmaker

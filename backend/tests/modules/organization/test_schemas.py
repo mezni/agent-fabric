@@ -1,3 +1,4 @@
+from datetime import UTC
 from uuid import uuid4
 
 import pytest
@@ -101,10 +102,10 @@ def test_client_read_supports_orm_attributes():
         updated_at = "2026-12-21T10:00:00Z"
 
     # Datetime fields must be real datetime instances, not strings.
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    ClientObject.created_at = datetime.now(timezone.utc)
-    ClientObject.updated_at = datetime.now(timezone.utc)
+    ClientObject.created_at = datetime.now(UTC)
+    ClientObject.updated_at = datetime.now(UTC)
 
     result = ClientRead.model_validate(ClientObject())
 

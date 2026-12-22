@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from agent_fabric.modules.organization.models import (
     ClientStatus,
@@ -26,6 +26,13 @@ class SchemaBase(BaseModel):
     )
 
 
+def _reject_explicit_none(value: object) -> object:
+    """Reject explicit nulls for optional update fields backed by NOT NULL columns."""
+    if value is None:
+        raise ValueError("Value cannot be null; omit the field to leave it unchanged.")
+    return value
+
+
 # ---------------------------------------------------------------------------
 # Client
 # ---------------------------------------------------------------------------
@@ -40,6 +47,11 @@ class ClientUpdate(SchemaBase):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     slug: str | None = Field(default=None, min_length=1, max_length=100)
     status: ClientStatus | None = None
+
+    @field_validator("name", "slug", "status", mode="before")
+    @classmethod
+    def _no_nulls(cls, value: object) -> object:
+        return _reject_explicit_none(value)
 
 
 class ClientRead(SchemaBase):
@@ -64,6 +76,11 @@ class EnvironmentCreate(SchemaBase):
 class EnvironmentUpdate(SchemaBase):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     status: EnvironmentStatus | None = None
+
+    @field_validator("name", "status", mode="before")
+    @classmethod
+    def _no_nulls(cls, value: object) -> object:
+        return _reject_explicit_none(value)
 
 
 class EnvironmentRead(SchemaBase):
@@ -90,6 +107,11 @@ class WorkspaceUpdate(SchemaBase):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     slug: str | None = Field(default=None, min_length=1, max_length=100)
     status: WorkspaceStatus | None = None
+
+    @field_validator("name", "slug", "status", mode="before")
+    @classmethod
+    def _no_nulls(cls, value: object) -> object:
+        return _reject_explicit_none(value)
 
 
 class WorkspaceRead(SchemaBase):
@@ -118,6 +140,11 @@ class UserUpdate(SchemaBase):
     display_name: str | None = Field(default=None, min_length=1, max_length=200)
     status: UserStatus | None = None
 
+    @field_validator("email", "display_name", "status", mode="before")
+    @classmethod
+    def _no_nulls(cls, value: object) -> object:
+        return _reject_explicit_none(value)
+
 
 class UserRead(SchemaBase):
     id: UUID
@@ -141,6 +168,11 @@ class WorkspaceMembershipCreate(SchemaBase):
 class WorkspaceMembershipUpdate(SchemaBase):
     role: WorkspaceRole | None = None
     status: WorkspaceMembershipStatus | None = None
+
+    @field_validator("role", "status", mode="before")
+    @classmethod
+    def _no_nulls(cls, value: object) -> object:
+        return _reject_explicit_none(value)
 
 
 class WorkspaceMembershipRead(SchemaBase):
