@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from agent_fabric.core.config import get_settings
 from agent_fabric.db.base import Base
+import agent_fabric.domain.models  # noqa: F401 - register model metadata
 
 # Import model modules here as they are introduced so metadata is registered.
 config = context.config

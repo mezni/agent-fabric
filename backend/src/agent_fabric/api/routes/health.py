@@ -20,7 +20,7 @@ async def readiness(request: Request) -> dict[str, str]:
     try:
         async with request.app.state.db_engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
-    except (SQLAlchemyError, OSError) as exc:
+    except SQLAlchemyError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database is unavailable",

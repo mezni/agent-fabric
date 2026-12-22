@@ -28,3 +28,8 @@ uv run uvicorn agent_fabric.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Readiness checks PostgreSQL connectivity. Liveness only checks that the API process responds.
+
+
+## Core domain models
+
+BUILD-04 introduces the client, team, user, membership, role and permission models. See `../README_BUILD_04.md` for migration and validation instructions.
