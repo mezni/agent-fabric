@@ -52,9 +52,7 @@ class LocalAuthenticationService:
         )
 
         async with self._uow:
-            existing = await self._uow.repository(User).get_by_email(
-                email_value.value
-            )
+            existing = await self._uow.repository(User).get_by_email(email_value.value)
 
             if existing is not None:
                 raise EmailAlreadyRegisteredError(
@@ -86,9 +84,7 @@ class LocalAuthenticationService:
             raise InvalidCredentialsError("Invalid email or password.")
 
         credential = (
-            await self._uow.repository(Credential).get_by_credential_user_id(
-                user.id
-            )
+            await self._uow.repository(Credential).get_by_credential_user_id(user.id)
             if user.id
             else None
         )
