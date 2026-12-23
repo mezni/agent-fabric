@@ -22,7 +22,18 @@
 - [x] 01.6 Unit of Work
 - [x] 01.7 Health and readiness checks
 
-## Future Phases
+## Phase 02 - Identity and Access Management
+
+- [x] 02.1 IAM domain model and architecture
+- [x] 02.2 User and identity model
+- [ ] 02.3 Role and permission model
+- [ ] 02.4 Authentication contracts
+- [ ] 02.5 JWT authentication
+- [ ] 02.6 Password hashing and credential security
+- [ ] 02.7 Authorization service
+- [ ] 02.8 FastAPI authentication dependencies
+- [ ] 02.9 IAM API endpoints
+- [ ] 02.10 IAM tests and security validation
 
 See the project roadmap for Phases 02-10.
 
