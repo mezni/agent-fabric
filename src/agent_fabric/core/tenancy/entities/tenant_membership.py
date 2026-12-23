@@ -2,9 +2,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from agent_fabric.core.tenancy.enums.membership_status import (
-    MembershipStatus,
-)
+from agent_fabric.core.tenancy.enums.membership_status import MembershipStatus
+from agent_fabric.core.tenancy.exceptions import InvalidMembershipTransitionError
 
 
 @dataclass(slots=True)
@@ -43,14 +42,18 @@ class TenantMembership:
 
     def activate(self) -> None:
         if self.status == MembershipStatus.REVOKED:
-            raise ValueError("A revoked membership cannot be reactivated.")
+            raise InvalidMembershipTransitionError(
+                "A revoked membership cannot be reactivated."
+            )
 
         self.status = MembershipStatus.ACTIVE
         self._touch()
 
     def suspend(self) -> None:
         if self.status == MembershipStatus.REVOKED:
-            raise ValueError("A revoked membership cannot be suspended.")
+            raise InvalidMembershipTransitionError(
+                "A revoked membership cannot be suspended."
+            )
 
         self.status = MembershipStatus.SUSPENDED
         self._touch()

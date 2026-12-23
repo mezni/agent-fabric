@@ -28,3 +28,7 @@ class TenantAlreadyExistsError(TenancyError):
 
 class InvalidTenantTransitionError(Exception):
     pass
+
+
+class InvalidMembershipTransitionError(Exception):
+    pass

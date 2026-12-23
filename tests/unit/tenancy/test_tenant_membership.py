@@ -1,3 +1,4 @@
+from agent_fabric.core.tenancy.exceptions import InvalidMembershipTransitionError
 from uuid import uuid4
 
 import pytest
@@ -42,7 +43,7 @@ def test_revoked_membership_cannot_be_reactivated():
     membership = create_membership()
     membership.revoke()
 
-    with pytest.raises(ValueError):
+    with pytest.raises(InvalidMembershipTransitionError):
         membership.activate()
 
 
@@ -50,5 +51,5 @@ def test_revoked_membership_cannot_be_suspended():
     membership = create_membership()
     membership.revoke()
 
-    with pytest.raises(ValueError):
+    with pytest.raises(InvalidMembershipTransitionError):
         membership.suspend()
