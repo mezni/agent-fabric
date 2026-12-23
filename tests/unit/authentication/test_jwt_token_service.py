@@ -4,6 +4,7 @@ Tests the real adapter: JwtTokenService (not JWTTokenService),
 constructor requires private_key_path/public_key_path/issuer/audience,
 and verify(token) is async.
 """
+
 import pytest
 from pathlib import Path
 import asyncio
@@ -129,9 +130,9 @@ async def test_wrong_issuer_rejected(token_service):
     """Token with wrong issuer should be rejected."""
     # Construct a token with wrong issuer claim
     bad_token = (
-        'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9'
-        '.eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTEzNDU2MDIyLCJleHAiOjEzMzA1NTYwMjJ9'
-        '.wrong-issuer'
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9"
+        ".eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTEzNDU2MDIyLCJleHAiOjEzMzA1NTYwMjJ9"
+        ".wrong-issuer"
     )
     try:
         await token_service.verify(bad_token)
@@ -143,9 +144,9 @@ async def test_wrong_issuer_rejected(token_service):
 async def test_wrong_audience_rejected(token_service):
     """Token with wrong audience should be rejected."""
     bad_token = (
-        'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9'
-        '.eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTEzNDU2MDIyLCJleHAiOjEzMzA1NTYwMdJ9'
-        '.wrong-audience'
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9"
+        ".eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTEzNDU2MDIyLCJleHAiOjEzMzA1NTYwMdJ9"
+        ".wrong-audience"
     )
     try:
         await token_service.verify(bad_token)
@@ -203,4 +204,3 @@ async def test_wrong_password_rejected(token_service):
     # Note: JWT verification tests correct/wrong password flow via token signing.
     # The hasher is tested separately in test_argon2_password_hasher.py
     pass  # JWT token verification already tests correct/wrong password flow
-

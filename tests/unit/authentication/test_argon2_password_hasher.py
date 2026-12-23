@@ -2,7 +2,9 @@
 
 import pytest
 
-from agent_fabric.adapters.authentication.argon2_password_hasher import Argon2PasswordHasher
+from agent_fabric.adapters.authentication.argon2_password_hasher import (
+    Argon2PasswordHasher,
+)
 
 
 @pytest.fixture
@@ -79,4 +81,3 @@ async def test_rehash_outdated_parameters(hasher):
     password_hash = hasher.hash_password("StrongPassword123!")
     result = hasher.needs_rehash(password_hash)
     # Method should run; result depends on parameter configuration
-

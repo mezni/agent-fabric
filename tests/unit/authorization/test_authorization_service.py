@@ -40,7 +40,16 @@ class FakeRole:
 class FakeAssignment:
     """Minimal assignment object for test fixtures."""
 
-    def __init__(self, principal_id, role, scope_type, scope_id=None, user_id=None, service_identity_id=None, role_id=None):
+    def __init__(
+        self,
+        principal_id,
+        role,
+        scope_type,
+        scope_id=None,
+        user_id=None,
+        service_identity_id=None,
+        role_id=None,
+    ):
         self.principal_id = principal_id
         self.role = role
         self.scope_type = scope_type
@@ -59,12 +68,22 @@ class FakeAssignment:
 
 def make_role(scope_type, permissions, scope_id=None):
     """Helper to create a FakeRole."""
-    return FakeRole(role_id=uuid4(), permissions=permissions, scope_type=scope_type, scope_id=scope_id)
+    return FakeRole(
+        role_id=uuid4(),
+        permissions=permissions,
+        scope_type=scope_type,
+        scope_id=scope_id,
+    )
 
 
 def make_user_assignment(user_id, role, scope_id=None):
     """Helper to create a user assignment."""
-    return FakeAssignment(principal_id=user_id, role=role, scope_type=RoleScopeType.PLATFORM, scope_id=scope_id)
+    return FakeAssignment(
+        principal_id=user_id,
+        role=role,
+        scope_type=RoleScopeType.PLATFORM,
+        scope_id=scope_id,
+    )
 
 
 # A simple in-memory repository for tests
@@ -73,9 +92,7 @@ class FakeAuthorizationRepository:
         self._assignments = assignments  # list of FakeAssignment
         self._roles = roles  # dict of role_id -> FakeRole
 
-    async def get_assignments_for_principal(
-        self, principal_id, scope_type
-    ):
+    async def get_assignments_for_principal(self, principal_id, scope_type):
         """Return assignments matching principal and scope."""
         return [
             a
@@ -293,9 +310,7 @@ async def test_missing_role_is_denied():
 
     # No assignments at all
 
-    repository = FakeAuthorizationRepository(
-        assignments=[], roles={}
-    )
+    repository = FakeAuthorizationRepository(assignments=[], roles={})
 
     service = AuthorizationService(repository)
 
@@ -318,8 +333,12 @@ async def test_multiple_roles_one_matching_grants():
     role1 = make_role(RoleScopeType.PLATFORM, {PermissionCode("agent.delete")})
     role2 = make_role(RoleScopeType.PLATFORM, {permission})
 
-    assignment1 = FakeAssignment(principal_id=user_id, role=role1, scope_type=RoleScopeType.PLATFORM)
-    assignment2 = FakeAssignment(principal_id=user_id, role=role2, scope_type=RoleScopeType.PLATFORM)
+    assignment1 = FakeAssignment(
+        principal_id=user_id, role=role1, scope_type=RoleScopeType.PLATFORM
+    )
+    assignment2 = FakeAssignment(
+        principal_id=user_id, role=role2, scope_type=RoleScopeType.PLATFORM
+    )
 
     repository = FakeAuthorizationRepository(
         assignments=[assignment1, assignment2],
@@ -406,4 +425,3 @@ async def test_user_assignment_does_not_authorize_service_identity() -> None:
 
     assert decision.allowed is False
     assert decision.reason is AuthorizationReason.NO_ROLE_ASSIGNMENT
-

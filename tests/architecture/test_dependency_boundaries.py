@@ -87,4 +87,3 @@ def test_adapters_can_import_their_own_dependencies() -> None:
     # but shouldn't be imported by core or application
     adapter_files = list(ADAPTERS_ROOT.rglob("*.py"))
     assert len(adapter_files) > 0, "Expected to find adapter files"
-

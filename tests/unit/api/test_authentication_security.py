@@ -48,6 +48,7 @@ def create_app() -> FastAPI:
 
 # ---- Missing / Invalid Bearer Token ----
 
+
 def test_missing_bearer_token_returns_401():
     """Missing bearer token should return 401."""
     app = create_app()
@@ -67,6 +68,7 @@ def test_invalid_bearer_token_returns_401():
 
 # ---- Expired / Invalid Token ----
 
+
 def test_expired_bearer_token_returns_401():
     """Expired bearer token should return 401."""
     app = create_app()
@@ -75,13 +77,16 @@ def test_expired_bearer_token_returns_401():
         follow_redirects=False,
     ).get(
         "/api/v1/auth/me",
-        headers={"Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdGktZmFjdG9yLWZhcmlpIiwicGVybWlzc2l2ZSI6IkFkbFuelMKTEyMyIsImV4cCI6OTAwMDAwMDAwMDB9.SflKxwRJSMeKKF2QT4kggüsCrLzHd"},
+        headers={
+            "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdGktZmFjdG9yLWZhcmlpIiwicGVybWlzc2l2ZSI6IkFkbFuelMKTEyMyIsImV4cCI6OTAwMDAwMDAwMDB9.SflKxwRJSMeKKF2QT4kggüsCrLzHd"
+        },
     )
     # Will likely be 401 since token is invalid
     assert response.status_code in (401, 422)
 
 
 # ---- User Token on User-Only Endpoint ----
+
 
 def test_user_token_on_user_only_endpoint_200():
     """User token on user-only endpoint should return 200."""
@@ -102,6 +107,7 @@ def test_user_token_on_user_only_endpoint_200():
 
 # ---- Service Token on User-Only Endpoint ----
 
+
 def test_service_token_on_user_only_endpoint_403():
     """Service token on user-only endpoint should return 403."""
     app = create_app()
@@ -110,9 +116,9 @@ def test_service_token_on_user_only_endpoint_403():
         AuthenticatedPrincipal,
     )
 
-    app.dependency_overrides[
-        get_current_principal
-    ] = lambda: AuthenticatedPrincipal.service_identity(uuid4())
+    app.dependency_overrides[get_current_principal] = lambda: (
+        AuthenticatedPrincipal.service_identity(uuid4())
+    )
 
     response = TestClient(app).get("/api/v1/auth/me")
     assert response.status_code == 403
@@ -120,15 +126,16 @@ def test_service_token_on_user_only_endpoint_403():
 
 # ---- Registration Security ----
 
+
 def test_registration_with_invalid_email_422():
     """Registration with invalid email should return 422."""
     app = FastAPI()
     app.include_router(router)
 
     # Override service to accept any email
-    app.dependency_overrides[
-        get_local_authentication_service
-    ] = lambda: __import__("agent_fabric.tests.unit.authentication.test_argon2_password_hasher").FakeAuthenticationService()  # noqa
+    app.dependency_overrides[get_local_authentication_service] = lambda: __import__(
+        "agent_fabric.tests.unit.authentication.test_argon2_password_hasher"
+    ).FakeAuthenticationService()  # noqa
 
     client = TestClient(app)
     response = client.post(
@@ -158,13 +165,28 @@ def test_duplicate_email_409():
 
     client = TestClient(app)
     # First registration
-    client.post("/api/v1/auth/register", json={"email": "test@example.com", "display_name": "Test", "password": "StrongPassword123!"})
+    client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "test@example.com",
+            "display_name": "Test",
+            "password": "StrongPassword123!",
+        },
+    )
     # Second with same email
-    response = client.post("/api/v1/auth/register", json={"email": "test@example.com", "display_name": "Test", "password": "StrongPassword123!"})
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "test@example.com",
+            "display_name": "Test",
+            "password": "StrongPassword123!",
+        },
+    )
     assert response.status_code == 409
 
 
 # ---- Login Security ----
+
 
 def test_login_with_wrong_password_401():
     """Login with wrong password should return 401."""
@@ -210,15 +232,16 @@ def test_login_for_disabled_account_401():
 
 # ---- /me Endpoint ----
 
+
 def test_me_without_token_401():
-    """ /me without token should return 401."""
+    """/me without token should return 401."""
     app = create_app()
     response = TestClient(app).get("/api/v1/auth/me")
     assert response.status_code == 401
 
 
 def test_me_with_valid_token_200():
-    """ /me with valid token should return 200."""
+    """/me with valid token should return 200."""
     app = create_app()
     response = TestClient(app).get("/api/v1/auth/me")
     assert response.status_code == 200
