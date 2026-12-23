@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     # Message broker
     rabbitmq_url: str
 
+    # Database connection pool
+    database_pool_size: int = 5
+    database_max_overflow: int = 10
+
     @property
     def is_production(self) -> bool:
         return self.app_env.lower() == "production"
