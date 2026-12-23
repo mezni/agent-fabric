@@ -47,7 +47,7 @@ async def test_tenant_id_not_null_on_tenant_owned_tables(
     )
 
 
-@pytest.mark_asyncio
+@pytest.mark.asyncio
 async def test_foreign_keys_reference_correct_tenant(
     db_session,
     tenant_a: Tenant,

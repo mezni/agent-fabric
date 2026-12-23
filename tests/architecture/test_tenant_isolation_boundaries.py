@@ -3,13 +3,10 @@
 Validates that tenant-scoped enforcement is properly implemented across layers.
 """
 
-import ast
-import astunparse
-import inspect
 import pytest
 
 
-class TestCoreNoSQLAlchemyImports:
+class TestCoreNoSQLALchemyImports:
     """Validate that Core imports no SQLAlchemy or FastAPI."""
 
     def test_core_tenancy_exceptions_no_pg_imports(self):
@@ -112,7 +109,9 @@ class TestRepositoryTenantFiltering:
         class MockModel:
             pass
 
-        stmt = tenant_scoped_statement(MockModel, uuid4())
+        stmt = tenant_scoped_statement(
+            MockModel, UUID("12345678-1234-5678-1234-567812345678")
+        )
         # Should return a selectable statement
         assert stmt is not None
 

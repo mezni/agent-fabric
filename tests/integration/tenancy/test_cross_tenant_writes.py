@@ -101,7 +101,7 @@ async def test_user_a_attempts_update_resource_b1(
     assert resource_b1.name != "Unauthorized Update"  # Should still be original
 
 
-@pytest.mark_asyncio
+@pytest.mark.asyncio
 async def test_user_a_attempts_change_resource_a1_tenant_id_to_tenant_b(
     resource_a1,
     tenant_b,
@@ -124,7 +124,7 @@ async def test_user_a_attempts_change_resource_a1_tenant_id_to_tenant_b(
     assert resource_a1.tenant_id == tenant_a.id  # Should not change
 
 
-@pytest.mark_asyncio
+@pytest.mark.asyncio
 async def test_user_a_attempts_associate_tenant_a_resource_with_tenant_b_parent(
     resource_a1,
     resource_b1,
@@ -148,7 +148,7 @@ async def test_user_a_attempts_associate_tenant_a_resource_with_tenant_b_parent(
     assert resource_a1.tenant_id == tenant_a.id
 
 
-@pytest.mark_asyncio
+@pytest.mark.asyncio
 async def test_user_b_attempts_equivalent_operations_against_tenant_a(
     resource_a1,
     resource_b1,

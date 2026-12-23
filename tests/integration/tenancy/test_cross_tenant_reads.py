@@ -52,7 +52,7 @@ async def test_user_a_reads_resource_b1_by_id(
     assert found is None
 
 
-@pytest.mark_asyncio
+@pytest.mark.asyncio
 async def test_user_b_reads_resource_a1_by_id(
     resource_a1, tenant_context_b, db_session
 ):

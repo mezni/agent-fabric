@@ -18,14 +18,14 @@ from agent_fabric.adapters.persistence.postgres.models.test_resources_b import (
 )
 from agent_fabric.core.tenancy.entities.tenant import Tenant
 from agent_fabric.core.tenancy.enums.tenant_status import TenantStatus
+from agent_fabric.core.tenancy.exceptions import TenantNotFoundError
 
 
 @pytest.mark.asyncio
 async def test_duplicate_membership_creation_concurrent(
     db_session,
-    tenant_a: Tenant,
+    tenant_a,
     user_a,
-    db_session,
 ):
     """Case A: Duplicate membership creation - concurrent transactions.
 
@@ -91,11 +91,10 @@ async def test_duplicate_membership_creation_concurrent(
     assert membership.status == MembershipStatus.ACTIVE
 
 
-@pytest.mark_asyncio
+@pytest.mark.asyncio
 async def test_tenant_suspension_during_sensitive_operation(
     db_session,
-    tenant_a: Tenant,
-    resource_a1,
+    tenant_a,
 ):
     """Case B: Tenant suspension during a sensitive operation.
 
@@ -119,10 +118,6 @@ async def test_tenant_suspension_during_sensitive_operation(
     result = await db_session.execute(stmt)
     current_tenant = result.scalar_one()
     assert current_tenant.status == TenantStatus.ACTIVE
-
-    # Simulate: the "worker" checks status right before operation
-    # In a real scenario, this would be between status check and operation execution
-    # Here we test the pattern: check-then-act must have status check close to action
 
     # Verify tenant is still active for the operation
     await db_session.refresh(current_tenant)

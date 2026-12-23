@@ -55,7 +55,7 @@ async def test_user_a_cannot_delete_resource_b1(
     assert resource_b1.id == resource_id
 
 
-@pytest.mark_asyncio
+@pytest.mark.asyncio
 async def test_user_b_cannot_delete_resource_a1(
     resource_a1,
     tenant_context_b,
