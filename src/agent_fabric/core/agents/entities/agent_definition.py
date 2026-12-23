@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
 from agent_fabric.core.agents.enums.agent_status import AgentStatus
+from agent_fabric.core.agents.exceptions import InvalidAgentTransitionError
 from agent_fabric.core.agents.value_objects.agent_name import AgentName
 from agent_fabric.core.agents.value_objects.agent_slug import AgentSlug
 from agent_fabric.core.agents.value_objects.agent_description import AgentDescription
@@ -46,23 +47,29 @@ class AgentDefinition:
         object.__setattr__(self, "tenant_id", tenant_id or UUID(int=0))
 
         # Create value objects (validates and normalizes)
-        object.__setattr__(
-            self,
-            "name",
-            AgentName.create(name) if name else AgentName.create("unnamed-agent"),
-        )
-        object.__setattr__(
-            self,
-            "slug",
-            AgentSlug.create(slug) if slug else AgentSlug.create("unnamed-agent"),
-        )
-        object.__setattr__(
-            self,
-            "description",
-            AgentDescription.create(description)
-            if description
-            else AgentDescription.create(""),
-        )
+        if isinstance(name, AgentName):
+            name_obj = name
+        else:
+            name_obj = (
+                AgentName.create(name) if name else AgentName.create("unnamed-agent")
+            )
+        object.__setattr__(self, "name", name_obj)
+        if isinstance(slug, AgentSlug):
+            slug_obj = slug
+        else:
+            slug_obj = (
+                AgentSlug.create(slug) if slug else AgentSlug.create("unnamed-agent")
+            )
+        object.__setattr__(self, "slug", slug_obj)
+        if isinstance(description, AgentDescription):
+            desc_obj = description
+        else:
+            desc_obj = (
+                AgentDescription.create(description)
+                if description
+                else AgentDescription.create("")
+            )
+        object.__setattr__(self, "description", desc_obj)
 
         # Set status - default to DRAFT
         object.__setattr__(self, "status", status or AgentStatus.DRAFT)
@@ -244,7 +251,11 @@ class AgentDefinition:
         )
 
     def archive(self) -> AgentDefinition:
-        """Archive the agent (only allowed for DRAFT or ACTIVE)."""
+        """Archive the agent (only allowed for DRAFT or ACTIVE).
+
+        Returns a new AgentDefinition with ARCHIVED status.
+        The existing agent instance is not mutated.
+        """
         if self.status not in (AgentStatus.DRAFT, AgentStatus.ACTIVE):
             raise ValueError(
                 f"Cannot archive agent: agent is {self.status.value}, "
@@ -258,6 +269,45 @@ class AgentDefinition:
             description=self.description.value,
             status=AgentStatus.ARCHIVED,
         )
+
+    def assert_can_publish(self) -> None:
+        """Validate that the agent can be published.
+
+        Raises InvalidAgentTransitionError if the agent is archived.
+        """
+        if self.status == AgentStatus.ARCHIVED:
+            raise InvalidAgentTransitionError("An archived agent cannot be published.")
+
+    def activate(self) -> None:
+        """Transition the agent from DRAFT to ACTIVE status.
+
+        Updates the updated_at timestamp. Has no effect if the agent
+        is already ACTIVE or ARCHIVED.
+        """
+        self.assert_can_publish()
+
+        if self.status == AgentStatus.DRAFT:
+            self.status = AgentStatus.ACTIVE
+            self.updated_at = datetime.now(timezone.utc)
+
+    def archive(self) -> None:
+        """Transition the agent to ARCHIVED status.
+
+        No-op if the agent is already ARCHIVED. Updates the
+        updated_at timestamp.
+        """
+        if self.status == AgentStatus.ARCHIVED:
+            return
+        self.status = AgentStatus.ARCHIVED
+        self.updated_at = datetime.now(timezone.utc)
+
+    @property
+    def can_execute(self) -> bool:
+        """Check if the agent can be selected for new executions.
+
+        Returns True only when the agent status is ACTIVE.
+        """
+        return self.status == AgentStatus.ACTIVE
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, AgentDefinition):
