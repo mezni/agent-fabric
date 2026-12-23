@@ -10,7 +10,6 @@ from agent_fabric.adapters.persistence.postgres.base import Base
 from agent_fabric.adapters.persistence.postgres import models  # noqa: F401
 from agent_fabric.config import get_settings
 
-
 config = context.config
 
 if config.config_file_name is not None:

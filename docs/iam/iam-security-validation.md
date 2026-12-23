@@ -168,6 +168,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+
 @pytest.fixture
 async def db_session():
     database_url = os.environ.get("TEST_DATABASE_URL")
