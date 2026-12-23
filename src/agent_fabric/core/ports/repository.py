@@ -1,6 +1,5 @@
 from typing import Protocol, TypeVar, runtime_checkable
 
-
 EntityT = TypeVar("EntityT")
 IdT = TypeVar("IdT")
 

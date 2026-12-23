@@ -7,6 +7,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from agent_fabric.adapters.persistence.postgres.base import Base
+from agent_fabric.adapters.persistence.postgres import models  # noqa: F401
 from agent_fabric.config import get_settings
 
 
