@@ -16,8 +16,17 @@ class SQLAlchemyUnitOfWork:
     participating in its transaction.
     """
 
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
+    def __init__(self, session: AsyncSession | None = None) -> None:
+        if session is None:
+            from sqlalchemy.ext.asyncio import async_sessionmaker
+
+            from agent_fabric.adapters.persistence.postgres.session import (
+                AsyncSessionFactory,
+            )
+
+            self._session = AsyncSessionFactory()
+        else:
+            self._session = session
         self._entered = False
 
     async def __aenter__(self) -> Self:
@@ -58,6 +67,10 @@ class SQLAlchemyUnitOfWork:
         self._ensure_active()
         await self._session.rollback()
 
+    @property
+    def session(self) -> AsyncSession:
+        return self._session
+
     def _ensure_active(self) -> None:
         if not self._entered:
             raise RuntimeError("Unit of Work is not active")
@@ -72,3 +85,6 @@ class SQLAlchemyUnitOfWork:
             session=self._session,
             model=model,
         )
+
+
+PostgresUnitOfWork = SQLAlchemyUnitOfWork
