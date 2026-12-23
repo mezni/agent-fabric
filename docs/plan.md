@@ -35,5 +35,18 @@
 - [x] 02.9 IAM API endpoints
 - [x] 02.10 IAM tests and security validation
 
+## Phase 03 — Multi-tenancy
+
+- [ ] 03.1 Multi-tenancy architecture and isolation strategy
+- [ ] 03.2 Tenant domain model
+- [ ] 03.3 Tenant persistence and migrations
+- [ ] 03.4 Tenant repository and application services
+- [ ] 03.5 Tenant lifecycle and status management
+- [ ] 03.6 User-to-tenant membership
+- [ ] 03.7 Tenant-aware authentication context
+- [ ] 03.8 Tenant authorization enforcement
+- [ ] 03.9 Tenant isolation tests
+- [ ] 03.10 Security validation
+
 See the project roadmap for Phases 02-10.
 
