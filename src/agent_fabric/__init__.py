@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from agent-fabric!")
+"""Agent Fabric enterprise agent execution platform."""
+
+__version__ = "0.1.0"
