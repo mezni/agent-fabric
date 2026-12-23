@@ -20,3 +20,7 @@ class MembershipInactiveError(TenancyError):
 
 class TenantAccessDeniedError(TenancyError):
     pass
+
+
+class TenantAlreadyExistsError(TenancyError):
+    pass
