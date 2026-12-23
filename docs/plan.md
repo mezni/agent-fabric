@@ -14,14 +14,13 @@
 
 ## Phase 01 - Backend Foundation
 
-- [ ] Application configuration
-- [ ] Database connection
-- [ ] SQLAlchemy integration
-- [ ] Alembic migrations
-- [ ] Dependency injection
-- [ ] Repository pattern
-- [ ] Unit of Work
-- [ ] Health and readiness checks
+- [x] 01.1 Centralized application configuration
+- [x] 01.2 PostgreSQL and SQLAlchemy infrastructure
+- [x] 01.3 Alembic migration infrastructure
+- [ ] 01.4 Dependency injection
+- [ ] 01.5 Repository pattern
+- [ ] 01.6 Unit of Work
+- [ ] 01.7 Health and readiness checks
 
 ## Future Phases
 

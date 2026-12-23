@@ -1,26 +1,24 @@
 
-.PHONY: install infra-up infra-down infra-logs test lint format check
+.PHONY: db-revision db-upgrade db-downgrade db-current db-history
 
-install:
-	uv sync
+# Create a migration
+# Usage: make db-revision MSG="create users table"
+db-revision:
+	uv run alembic revision --autogenerate -m "$(MSG)"
 
-infra-up:
-	docker compose --env-file .env -f deploy/docker-compose.yml up -d
+# Apply all pending migrations
+db-upgrade:
+	uv run alembic upgrade head
 
-infra-down:
-	docker compose --env-file .env -f deploy/docker-compose.yml down
+# Roll back one migration
+db-downgrade:
+	uv run alembic downgrade -1
 
-infra-logs:
-	docker compose --env-file .env -f deploy/docker-compose.yml logs -f
+# Display current database revision
+db-current:
+	uv run alembic current
 
-test:
-	uv run pytest
-
-lint:
-	uv run ruff check src tests
-
-format:
-	uv run ruff format src tests
-
-check: lint test
+# Display migration history
+db-history:
+	uv run alembic history
 
