@@ -1,8 +1,10 @@
 from fastapi.testclient import TestClient
 
+from agent_fabric.config import get_settings
 from agent_fabric.main import app
 
 client = TestClient(app)
+settings = get_settings()
 
 
 def test_health_endpoint():
@@ -12,6 +14,7 @@ def test_health_endpoint():
     assert response.json() == {
         "status": "healthy",
         "application": "agent-fabric",
+        "environment": settings.app_env,
     }
 
 
