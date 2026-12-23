@@ -18,9 +18,9 @@
 - [x] 01.2 PostgreSQL and SQLAlchemy infrastructure
 - [x] 01.3 Alembic migration infrastructure
 - [x] 01.4 Dependency injection
-- [ ] 01.5 Repository pattern
-- [ ] 01.6 Unit of Work
-- [ ] 01.7 Health and readiness checks
+- [x] 01.5 Repository pattern
+- [x] 01.6 Unit of Work
+- [x] 01.7 Health and readiness checks
 
 ## Future Phases
 
