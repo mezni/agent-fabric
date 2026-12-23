@@ -2,6 +2,7 @@ from agent_fabric.core.tenancy.entities.tenant import Tenant
 from agent_fabric.core.tenancy.exceptions import (
     TenantAlreadyExistsError,
     TenantNotFoundError,
+    InvalidTenantTransitionError,
 )
 from agent_fabric.core.tenancy.enums.tenant_status import TenantStatus
 
@@ -57,7 +58,7 @@ class TenantService:
         Retrieve a tenant by ID.
 
         Returns the domain tenant.
-        Raises TenantNotFoundError when it does not exist.
+        Raises TenantNotFoundError if missing.
         """
         tenant = await self._repository.get_by_id(tenant_id)
         if tenant is None:
@@ -92,26 +93,78 @@ class TenantService:
 
         return await self._repository.list(offset=offset, limit=limit)
 
-    async def rename_tenant(self, tenant_id, *, name: str) -> Tenant:
+    async def activate_tenant(self, tenant_id) -> Tenant:
         """
-        Rename a tenant.
+        Activate a tenant.
 
-        Business rules:
+        Rules:
         1. Retrieve the tenant.
-        2. Call its domain rename() method.
-        3. Persist the updated entity.
-        4. Commit through the Unit of Work.
+        2. Raise TenantNotFoundError if missing.
+        3. Execute the domain Tenant.activate() method.
+        4. Persist the change.
+        5. Commit through the Unit of Work.
         """
         # 1. Retrieve the tenant
         tenant = await self.get_tenant(tenant_id)
 
-        # 2. Call its domain rename() method
-        tenant.rename(name)
+        # 2. Execute the domain method (allowed from any status)
+        tenant.activate()
 
-        # 3. Persist the updated entity
+        # 2. Persist the change
+        await self._repository.update(tenant)
+
+        # 3. Commit through the Unit of Work
+        async with self._unit_of_work:
+            await self._unit_of_work.commit()
+
+        return tenant
+
+    async def suspend_tenant(self, tenant_id) -> Tenant:
+        """Suspend a tenant.
+
+        Rules:
+        1. Retrieve the tenant.
+        2. Raise TenantNotFoundError if missing.
+        3. Execute the domain Tenant.suspend() method (raises InvalidTenantTransitionError
+           if tenant is DISABLED).
+        4. Persist the change.
+        5. Commit through the existing Unit of Work.
+        """
+        # 1. Retrieve the tenant
+        tenant = await self.get_tenant(tenant_id)
+
+        # 2. Execute the domain suspend method
+        tenant.suspend()
+
+        # 3. Persist the change
         await self._repository.update(tenant)
 
         # 4. Commit through the Unit of Work
+        async with self._unit_of_work:
+            await self._unit_of_work.commit()
+
+        return tenant
+
+    async def disable_tenant(self, tenant_id) -> Tenant:
+        """Disable a tenant.
+
+        Rules:
+        1. Retrieve the tenant.
+        2. Raise TenantNotFoundError if missing.
+        3. Execute the domain Tenant.disable() method.
+        4. Persist the change.
+        5. Commit through the existing Unit of Work.
+        """
+        # 1. Retrieve the tenant
+        tenant = await self.get_tenant(tenant_id)
+
+        # 2. Execute the domain disable method
+        tenant.disable()
+
+        # 2. Persist the change
+        await self._repository.update(tenant)
+
+        # 3. Commit through the Unit of Work
         async with self._unit_of_work:
             await self._unit_of_work.commit()
 

@@ -275,24 +275,6 @@ async def test_limit_above_500_validation_error(fake_repo, fake_uow):
 
 
 @pytest.mark.asyncio
-async def test_rename_tenant(fake_repo, fake_uow):
-    """Rename tenant committed."""
-    # Create a tenant via the service
-    service = TenantService(repository=fake_repo, unit_of_work=fake_uow)
-    created = await service.create_tenant(name="Acme Corp", slug="acme-corp")
-
-    # Now rename it
-    renamed = await service.rename_tenant(created.id, name="New Acme Corp")
-
-    assert renamed.name == "New Acme Corp"
-    assert renamed.slug == "acme-corp"  # slug unchanged by rename
-
-    # Verify stored
-    stored = await fake_repo.get_by_slug("acme-corp")
-    assert stored is not None
-    assert stored.name == "New Acme Corp"
-
-
 @pytest.mark.asyncio
 async def test_transaction_rolled_back_on_error(fake_repo, fake_uow):
     """Repository failure -> Transaction rolled back."""

@@ -24,3 +24,7 @@ class TenantAccessDeniedError(TenancyError):
 
 class TenantAlreadyExistsError(TenancyError):
     pass
+
+
+class InvalidTenantTransitionError(Exception):
+    pass
