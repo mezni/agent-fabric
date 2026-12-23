@@ -17,7 +17,7 @@ from agent_fabric.core.tenancy.exceptions import TenantNotFoundError
 
 
 @pytest.fixture(autouse=True)
-def cleanup_tenants(db_session):
+async def cleanup_tenants(db_session):
     """Clean up tenants after each test."""
     yield
     # Clean up: delete all tenants
