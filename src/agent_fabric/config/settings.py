@@ -30,6 +30,23 @@ class Settings(BaseSettings):
     database_pool_size: int = 5
     database_max_overflow: int = 10
 
+    # JWT access-token configuration
+    jwt_private_key_path: str | None = None
+    jwt_public_key_path: str | None = None
+    jwt_issuer: str = "https://agent-fabric.local"
+    jwt_audience: str = "agent-fabric-api"
+    jwt_access_token_ttl_seconds: int = 900
+
+    @property
+    def jwt_configuration_is_valid(self) -> bool:
+        return bool(
+            self.jwt_private_key_path
+            and self.jwt_public_key_path
+            and self.jwt_issuer.strip()
+            and self.jwt_audience.strip()
+            and self.jwt_access_token_ttl_seconds > 0
+        )
+
     @property
     def is_production(self) -> bool:
         return self.app_env.lower() == "production"

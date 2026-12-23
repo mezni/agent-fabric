@@ -13,6 +13,9 @@ from agent_fabric.core.authentication.ports import (
     CredentialAuthenticator,
     IdentityProvider,
 )
+from agent_fabric.core.authentication.exceptions import (
+    InvalidAccessTokenError,
+)
 
 __all__ = [
     "AccessTokenIssuer",
@@ -24,4 +27,5 @@ __all__ = [
     "IdentityClaims",
     "IdentityProvider",
     "PrincipalType",
+    "InvalidAccessTokenError",
 ]

@@ -31,3 +31,7 @@ Thumbs.db
 
 # Local data
 data/
+
+
+# Local development secrets
+.secrets/
