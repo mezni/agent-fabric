@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from agent_fabric.core.llm.value_objects.model_access_decision import ModelAccessDecision
+from agent_fabric.core.llm.value_objects.model_access_decision import (
+    ModelAccessDecision,
+)
 from agent_fabric.core.llm.value_objects.model_reference import ModelReference
 from agent_fabric.core.llm.value_objects.execution_context import ExecutionContext
 

@@ -2,11 +2,17 @@ from __future__ import annotations
 
 from typing import Optional
 
-from agent_fabric.application.agents.ports.agent_registry_repository import AgentRegistryRepository
-from agent_fabric.core.llm.ports.model_registry_repository import ModelRegistryRepository
+from agent_fabric.application.agents.ports.agent_registry_repository import (
+    AgentRegistryRepository,
+)
+from agent_fabric.core.llm.ports.model_registry_repository import (
+    ModelRegistryRepository,
+)
 from agent_fabric.core.llm.exceptions.llm_exceptions import ModelAccessDeniedError
 from agent_fabric.core.llm.value_objects.execution_context import ExecutionContext
-from agent_fabric.core.llm.value_objects.model_access_decision import ModelAccessDecision
+from agent_fabric.core.llm.value_objects.model_access_decision import (
+    ModelAccessDecision,
+)
 from agent_fabric.core.llm.value_objects.model_access_reason import ModelAccessReason
 from agent_fabric.core.llm.value_objects.model_reference import ModelReference
 from agent_fabric.core.llm.value_objects.model_capabilities import ModelCapability
@@ -328,8 +334,7 @@ class ModelAccessPolicyImpl:
 
         # Check for vision (if there are image messages)
         has_vision = any(
-            getattr(msg, "content_type", None) == "image"
-            for msg in request.messages
+            getattr(msg, "content_type", None) == "image" for msg in request.messages
         )
         if has_vision:
             caps.append(ModelCapability.VISION)

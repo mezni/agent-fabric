@@ -28,14 +28,22 @@ class ModelAccessDecision:
             raise TypeError("allowed must be a boolean")
 
         if not isinstance(self.reason_code, ModelAccessReason):
-            raise TypeError(f"reason_code must be a ModelAccessReason, got {type(self.reason_code)}")
+            raise TypeError(
+                f"reason_code must be a ModelAccessReason, got {type(self.reason_code)}"
+            )
 
         # If allowed is True, reason_code should not be a denial code
         # (though we don't enforce exhaustive matching, we flag it)
-        if self.allowed and self.reason_code.value.startswith("agent_") or self.reason_code.value.startswith("model_") and self.reason_code not in {
-            ModelAccessReason.MODEL_NOT_FOUND,
-            ModelAccessReason.MODEL_DISABLED,
-        }:
+        if (
+            self.allowed
+            and self.reason_code.value.startswith("agent_")
+            or self.reason_code.value.startswith("model_")
+            and self.reason_code
+            not in {
+                ModelAccessReason.MODEL_NOT_FOUND,
+                ModelAccessReason.MODEL_DISABLED,
+            }
+        ):
             # Warning: allowed=True with a denial reason code is unusual
             # but not strictly prevented — the gateway should check allowed
             # first and ignore reason_code when allowed is True.
