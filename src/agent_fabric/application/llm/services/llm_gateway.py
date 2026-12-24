@@ -13,6 +13,8 @@ from agent_fabric.application.llm.registry.provider_registry import ProviderRegi
 
 from agent_fabric.application.llm.dto.llm_request import LLMRequest
 from agent_fabric.application.llm.dto.llm_response import LLMResponse
+from agent_fabric.core.llm.value_objects.execution_context import ExecutionContext
+from agent_fabric.core.llm.value_objects.model_access_decision import ModelAccessDecision
 
 
 class LLMGateway:
@@ -50,13 +52,17 @@ class LLMGateway:
         self._usage_recorder = usage_recorder
         self._audit_recorder = audit_recorder
 
-    async def generate(self, request: LLMRequest) -> LLMResponse:
+    async def generate(
+        self,
+        context: ExecutionContext,
+        request: LLMRequest,
+    ) -> LLMResponse:
         """Execute a canonical LLM request through the gateway.
 
         Required execution sequence:
 
         1. **Resolve logical model** — map the model_reference through the
-           model resolver, using the request's tenant_id.
+           model resolver, using the execution context's tenant_id.
         2. **Authorize execution** — validate that the agent/tenant may use
            the resolved model per the access policy.
         3. **Get provider adapter** — look up the provider from the registry
@@ -72,18 +78,25 @@ class LLMGateway:
         handling table in the specification). The gateway does not retry
         requests in this step.
 
+        Critically, the gateway enforces authorization regardless of whether
+        the request originated from an API, a worker or another internal
+        service. Provider adapter is invoked only after authorization
+        succeeds.
+
         Args:
-            request: The canonical LLM request containing tenant context,
-              model reference, messages, and parameters.
+            context: The trusted execution context established by the
+                authenticated runtime. Must not be constructed from untrusted
+                request fields.
+            request: The canonical LLM request containing model reference,
+              messages, and parameters.
 
         Returns:
             The canonical LLM response with content, finish reason, and
             usage metadata.
 
         Raises:
+            ModelAccessDeniedError: If the access policy denies the request.
             ModelNotFoundError: If the logical model cannot be resolved.
-            ModelNotAuthorizedError: If the agent/tenant is not permitted
-              to use the model.
             ModelCapabilityError: If the model lacks a required capability.
             ProviderUnavailableError: If the provider is not registered or
               unavailable.
@@ -93,13 +106,14 @@ class LLMGateway:
               fails.
             ProviderResponseError: If the provider returns an invalid
               response.
-            LLMQuotaExceededError: If the user/project quota is exhausted.
+            LLMQuotaExceededError: If the user/project quota for the provider
+              is exhausted.
             LLMValidationError: If the request or response fails validation.
         """
         # 1. Resolve logical model
-        correlation_id = request.correlation_id
-        execution_id = request.execution_id
-        tenant_id = request.tenant_id
+        correlation_id = context.execution_id
+        execution_id = context.execution_id
+        tenant_id = context.tenant_id
 
         try:
             resolved_model = await self._model_resolver.resolve(
@@ -112,7 +126,7 @@ class LLMGateway:
                     correlation_id=correlation_id,
                     execution_id=execution_id,
                     tenant_id=tenant_id,
-                    agent_id=request.agent_id,
+                    agent_id=context.agent_id,
                     model_id=request.model_reference,
                     provider_name="unknown",
                     provider_model_name="unknown",
@@ -124,29 +138,28 @@ class LLMGateway:
             raise
 
         # 2. Authorize execution
-        try:
-            await self._access_policy.authorize(
-                tenant_id=tenant_id,
-                user_id=getattr(request, "user_id", None),
-                agent_id=request.agent_id,
-                resolved_model=resolved_model,
-            )
-        except ModelNotAuthorizedError:
+        decision = await self._access_policy.evaluate(
+            context=context,
+            request=request,
+            resolved_model=resolved_model,
+        )
+
+        if not decision.allowed:
             await self._audit_recorder.record(
                 LLMAuditRecord(
                     correlation_id=correlation_id,
                     execution_id=execution_id,
                     tenant_id=tenant_id,
-                    agent_id=request.agent_id,
+                    agent_id=context.agent_id,
                     model_id=request.model_reference,
                     provider_name="unknown",
                     provider_model_name="unknown",
-                    status="authorization_failure",
-                    error_code="authorization_failed",
-                    error_message="Agent not authorized to use the requested model",
+                    status="authorization_denied",
+                    error_code=decision.reason_code,
+                    error_message=f"Model access denied: {decision.reason_code}",
                 )
             )
-            raise
+            raise ModelAccessDeniedError(decision.reason_code)
 
         # 3. Get provider adapter
         try:
@@ -157,7 +170,7 @@ class LLMGateway:
                     correlation_id=correlation_id,
                     execution_id=execution_id,
                     tenant_id=tenant_id,
-                    agent_id=request.agent_id,
+                    agent_id=context.agent_id,
                     model_id=request.model_reference,
                     provider_name=resolved_model.provider_id,
                     provider_model_name=resolved_model.provider_model_name,
@@ -177,7 +190,7 @@ class LLMGateway:
                     correlation_id=correlation_id,
                     execution_id=execution_id,
                     tenant_id=tenant_id,
-                    agent_id=request.agent_id,
+                    agent_id=context.agent_id,
                     model_id=request.model_reference,
                     provider_name=provider.provider_id,
                     provider_model_name=provider.provider_model_name,
@@ -195,7 +208,7 @@ class LLMGateway:
                     correlation_id=correlation_id,
                     execution_id=execution_id,
                     tenant_id=tenant_id,
-                    agent_id=request.agent_id,
+                    agent_id=context.agent_id,
                     model_id=request.model_reference,
                     provider_name=provider.provider_id,
                     provider_model_name=provider.provider_model_name,
@@ -250,7 +263,7 @@ class LLMGateway:
                     correlation_id=correlation_id,
                     execution_id=execution_id,
                     tenant_id=tenant_id,
-                    agent_id=request.agent_id,
+                    agent_id=context.agent_id,
                     model_id=request.model_reference,
                     provider_name=provider.provider_id,
                     provider_model_name=provider.provider_model_name,

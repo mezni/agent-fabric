@@ -65,3 +65,16 @@ class LLMQuotaExceededError(LLMError):
     """Raised when the user/project quota for the provider is exhausted."""
 
     pass
+
+
+class ModelAccessDeniedError(LLMError):
+    """Raised when model access is denied by the access policy.
+
+    This exception is raised by the LLM gateway when the
+    ModelAccessDecision.allowed is False. The reason_code in the
+    decision provides a safe, non-disclosing explanation for the denial.
+    """
+
+    def __init__(self, reason_code: str) -> None:
+        self.reason_code = reason_code
+        super().__init__(f"Model access denied: {reason_code}")
