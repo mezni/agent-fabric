@@ -10,8 +10,13 @@ class ProviderHealth:
     details, or provider-internal state.
     """
 
-    def __init__(self, status: str, latency_ms: float | None = None,
-                 diagnostic_code: str | None = None, timestamp: str | None = None) -> None:
+    def __init__(
+        self,
+        status: str,
+        latency_ms: float | None = None,
+        diagnostic_code: str | None = None,
+        timestamp: str | None = None,
+    ) -> None:
         self.status = status
         self.latency_ms = latency_ms
         self.diagnostic_code = diagnostic_code

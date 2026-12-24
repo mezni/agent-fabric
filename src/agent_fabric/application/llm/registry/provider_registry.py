@@ -52,9 +52,7 @@ class ProviderRegistry:
         try:
             return self._providers[provider_id]
         except KeyError:
-            raise ProviderUnavailableError(
-                "Configured provider is unavailable"
-            )
+            raise ProviderUnavailableError("Configured provider is unavailable")
 
     def list_providers(self) -> list[str]:
         """Return a list of registered provider IDs (read-only view).

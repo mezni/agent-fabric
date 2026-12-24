@@ -30,7 +30,9 @@ class UsageRecorder(Protocol):
     and quota tracking.
     """
 
-    async def record(self, *, input_tokens: int, output_tokens: int, model_id: str) -> None:
+    async def record(
+        self, *, input_tokens: int, output_tokens: int, model_id: str
+    ) -> None:
         """Record token usage for a completed LLM generation.
 
         Args:

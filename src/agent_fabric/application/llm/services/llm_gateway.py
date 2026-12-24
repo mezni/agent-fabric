@@ -186,9 +186,7 @@ class LLMGateway:
                     error_message=f"Provider timeout: {provider.provider_id}",
                 )
             )
-            raise ProviderTimeoutError(
-                f"Provider timeout: {provider.provider_id}"
-            )
+            raise ProviderTimeoutError(f"Provider timeout: {provider.provider_id}")
         except Exception as e:
             # Map provider errors to canonical exceptions
             error_msg = str(e)
@@ -206,9 +204,7 @@ class LLMGateway:
                     error_message=error_msg,
                 )
             )
-            raise ProviderResponseError(
-                f"Provider error: {error_msg}"
-            )
+            raise ProviderResponseError(f"Provider error: {error_msg}")
 
         # 5. Record usage
         try:
