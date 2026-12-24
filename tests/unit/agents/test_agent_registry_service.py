@@ -12,6 +12,7 @@ from agent_fabric.application.agents.services.agent_registry_service import (
     AgentRegistryService,
 )
 from agent_fabric.core.agents.enums.agent_status import AgentStatus
+from agent_fabric.core.tenancy.value_objects.tenant_context import TenantContext
 
 
 class FakeUnitOfWork:
@@ -43,13 +44,32 @@ def service(repository, validator):
     )
 
 
+@pytest.fixture
+def tenant_context():
+    from agent_fabric.core.authentication.entities.authenticated_principal import (
+        AuthenticatedPrincipal,
+        PrincipalType,
+    )
+    from uuid import uuid4
+
+    principal = AuthenticatedPrincipal(
+        principal_id=uuid4(),
+        principal_type=PrincipalType.USER,
+    )
+    return TenantContext(
+        tenant_id=uuid4(),
+        principal=principal,
+        established_at=__import__("datetime").datetime.now(__import__("datetime").UTC),
+    )
+
+
 @pytest.mark.asyncio
 async def test_publish_draft_creates_version(
     service,
     repository,
     validator,
+    tenant_context,
 ):
-    tenant_id = uuid4()
     agent_id = uuid4()
     actor_id = uuid4()
 
@@ -70,7 +90,7 @@ async def test_publish_draft_creates_version(
     repository.delete_draft = AsyncMock()
 
     result = await service.publish_draft(
-        tenant_id=tenant_id,
+        context=tenant_context,
         agent_id=agent_id,
         published_by=actor_id,
         expected_revision=1,
@@ -82,7 +102,7 @@ async def test_publish_draft_creates_version(
     repository.add_version.assert_awaited_once()
     repository.save_agent.assert_awaited_once_with(agent)
     repository.delete_draft.assert_awaited_once_with(
-        tenant_id,
+        tenant_context.tenant_id,
         agent_id,
     )
     agent.activate.assert_called_once()
@@ -92,6 +112,7 @@ async def test_publish_draft_creates_version(
 async def test_publish_rejects_archived_agent(
     service,
     repository,
+    tenant_context,
 ):
     agent = MagicMock()
     agent.status = AgentStatus.ARCHIVED
@@ -100,8 +121,8 @@ async def test_publish_rejects_archived_agent(
 
     with pytest.raises(AgentArchivedError):
         await service.publish_draft(
-            tenant_id=uuid4(),
-            agent_id=uuid4(),
+            context=tenant_context,
+            agent_id=tenant_context.tenant_id,
             published_by=uuid4(),
             expected_revision=1,
         )
@@ -113,6 +134,7 @@ async def test_publish_rejects_archived_agent(
 async def test_publish_rejects_stale_revision(
     service,
     repository,
+    tenant_context,
 ):
     agent = MagicMock()
     agent.status = AgentStatus.DRAFT
@@ -125,8 +147,8 @@ async def test_publish_rejects_stale_revision(
 
     with pytest.raises(AgentDraftConflictError):
         await service.publish_draft(
-            tenant_id=uuid4(),
-            agent_id=uuid4(),
+            context=tenant_context,
+            agent_id=tenant_context.tenant_id,
             published_by=uuid4(),
             expected_revision=2,
         )
@@ -139,6 +161,7 @@ async def test_publish_revalidates_configuration(
     service,
     repository,
     validator,
+    tenant_context,
 ):
     agent = MagicMock()
     agent.status = AgentStatus.DRAFT
@@ -157,8 +180,8 @@ async def test_publish_revalidates_configuration(
     repository.delete_draft = AsyncMock()
 
     await service.publish_draft(
-        tenant_id=uuid4(),
-        agent_id=uuid4(),
+        context=tenant_context,
+        agent_id=tenant_context.tenant_id,
         published_by=uuid4(),
         expected_revision=1,
     )

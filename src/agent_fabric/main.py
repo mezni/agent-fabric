@@ -6,10 +6,8 @@ from fastapi import FastAPI
 from agent_fabric.adapters.persistence.postgres.engine import engine
 from agent_fabric.api.routes.authentication import router as authentication_router
 from agent_fabric.api.routes.health import router as health_router
-from agent_fabric.config import get_settings
 from agent_fabric.api.routes.agents import router as agents_router
-
-app.include_router(agents_router)
+from agent_fabric.config import get_settings
 
 
 @asynccontextmanager
@@ -28,6 +26,7 @@ app = FastAPI(
 
 app.include_router(health_router)
 app.include_router(authentication_router)
+app.include_router(agents_router)
 
 
 @app.get("/")

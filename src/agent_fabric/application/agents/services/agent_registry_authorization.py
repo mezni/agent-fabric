@@ -33,7 +33,9 @@ class AgentRegistryAuthorization:
     before performing state transitions.
     """
 
-    def __init__(self, policy: AgentRegistryPolicy, repository: AgentRegistryRepository) -> None:
+    def __init__(
+        self, policy: AgentRegistryPolicy, repository: AgentRegistryRepository
+    ) -> None:
         self._policy = policy
         self._repository = repository
 
@@ -45,7 +47,9 @@ class AgentRegistryAuthorization:
         """Authorize listing agents for the tenant."""
         await self._policy.can_list(context)
 
-    async def authorize_view(self, context: TenantContext, agent_id: UUID) -> AgentDefinition:
+    async def authorize_view(
+        self, context: TenantContext, agent_id: UUID
+    ) -> AgentDefinition:
         """Authorize viewing an agent; returns the agent if authorized."""
         agent = await self._repository.get_by_id(
             agent_id=agent_id,
