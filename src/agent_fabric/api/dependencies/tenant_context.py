@@ -2,8 +2,8 @@ from fastapi import Depends, Header, HTTPException, status
 from uuid import UUID
 
 from agent_fabric.api.dependencies.authentication import get_current_principal
-from agent_fabric.application.tenancy.ports.tenant_context_provider import (
-    TenantContextProvider,
+from agent_fabric.core.authentication.entities.authenticated_principal import (
+    AuthenticatedPrincipal,
 )
 from agent_fabric.core.tenancy.value_objects.tenant_context import TenantContext
 
