@@ -100,7 +100,9 @@ def test_user_token_on_user_only_endpoint_200():
         AuthenticatedPrincipal,
     )
 
-    app.dependency_overrides[_get_principal] = lambda: AuthenticatedPrincipal.user(uuid4())
+    app.dependency_overrides[_get_principal] = lambda: AuthenticatedPrincipal.user(
+        uuid4()
+    )
 
     response = TestClient(app).get("/api/v1/auth/me")
     assert response.status_code == 200
@@ -139,10 +141,17 @@ class _RouteFakeService:
             from agent_fabric.core.authentication.application.exceptions import (
                 EmailAlreadyRegisteredError,
             )
+
             raise EmailAlreadyRegisteredError()
         self.registered_user = type(
-            "User",(),
-            {"id": "dummy-uuid", "email": kwargs["email"], "display_name": kwargs.get("display_name", "Test"), "status": "pending"}
+            "User",
+            (),
+            {
+                "id": "dummy-uuid",
+                "email": kwargs["email"],
+                "display_name": kwargs.get("display_name", "Test"),
+                "status": "pending",
+            },
         )()
         return self.registered_user
 
@@ -161,7 +170,9 @@ def test_registration_with_invalid_email_422():
     app = FastAPI()
     app.include_router(router)
 
-    app.dependency_overrides[get_local_authentication_service] = lambda: _RouteFakeService()
+    app.dependency_overrides[get_local_authentication_service] = lambda: (
+        _RouteFakeService()
+    )
 
     client = TestClient(app)
     response = client.post(
