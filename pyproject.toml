@@ -13,6 +13,7 @@ dependencies = [
     "argon2-cffi>=25.1.0",
     "fastapi>=0.168.4",
     "greenlet>=3.2.0",
+    "openai>=3.76.1",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2,<3",
     "pydantic-settings>=2.16.4",
