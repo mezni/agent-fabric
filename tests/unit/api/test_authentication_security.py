@@ -78,7 +78,7 @@ def test_expired_bearer_token_returns_401():
     ).get(
         "/api/v1/auth/me",
         headers={
-            "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdGktZmFjdG9yLWZhcmlpIiwicGVybWlzc2l2ZSI6IkFkbFuelMKTEyMyIsImV4cCI6OTAwMDAwMDAwMDB9.SflKxwRJSMeKKF2QT4kggüsCrLzHd"
+            "Authorization": "Bearer eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJpc3MiOiAidGVzdCIsICJzdWIiOiAidXNlcjEyMyIsImV4cCI6OTAwMDAwMDAwMDB9.dummy_signature"
         },
     )
     # Will likely be 401 since token is invalid
@@ -96,10 +96,11 @@ def test_user_token_on_user_only_endpoint_200():
     from agent_fabric.api.dependencies.authentication import (
         get_current_principal as _get_principal,
     )
+    from agent_fabric.core.authentication.entities.authenticated_principal import (
+        AuthenticatedPrincipal,
+    )
 
-    app.dependency_overrides[_get_principal] = lambda: __import__(
-        "agent_fabric.core.authentication.entities.authenticated_principal"
-    ).AuthenticatedPrincipal.user(uuid4())
+    app.dependency_overrides[_get_principal] = lambda: AuthenticatedPrincipal.user(uuid4())
 
     response = TestClient(app).get("/api/v1/auth/me")
     assert response.status_code == 200
@@ -127,15 +128,40 @@ def test_service_token_on_user_only_endpoint_403():
 # ---- Registration Security ----
 
 
+class _RouteFakeService:
+    """Fake authentication service used in registration tests."""
+
+    def __init__(self) -> None:
+        self.registered_user = None
+
+    async def register(self, **kwargs):
+        if kwargs["email"] == "existing@example.com":
+            from agent_fabric.core.authentication.application.exceptions import (
+                EmailAlreadyRegisteredError,
+            )
+            raise EmailAlreadyRegisteredError()
+        self.registered_user = type(
+            "User",(),
+            {"id": "dummy-uuid", "email": kwargs["email"], "display_name": kwargs.get("display_name", "Test"), "status": "pending"}
+        )()
+        return self.registered_user
+
+    async def login(self, **kwargs):
+        if kwargs.get("password") != "CorrectPassword123!":
+            return None
+        return {
+            "access_token": "test-token",
+            "token_type": "bearer",
+            "expires_in": 900,
+        }
+
+
 def test_registration_with_invalid_email_422():
     """Registration with invalid email should return 422."""
     app = FastAPI()
     app.include_router(router)
 
-    # Override service to accept any email
-    app.dependency_overrides[get_local_authentication_service] = lambda: __import__(
-        "agent_fabric.tests.unit.authentication.test_argon2_password_hasher"
-    ).FakeAuthenticationService()  # noqa
+    app.dependency_overrides[get_local_authentication_service] = lambda: _RouteFakeService()
 
     client = TestClient(app)
     response = client.post(
@@ -162,6 +188,8 @@ def test_duplicate_email_409():
     """Duplicate email should return 409."""
     app = FastAPI()
     app.include_router(router)
+
+    service = _RouteFakeService()
 
     client = TestClient(app)
     # First registration

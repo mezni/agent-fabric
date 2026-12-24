@@ -1,6 +1,6 @@
 """Authentication schemas."""
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CurrentIdentityResponse(BaseModel):
@@ -30,7 +30,7 @@ class RegisterRequest(BaseModel):
 
     email: str
     display_name: str
-    password: str
+    password: str = Field(min_length=8)
 
 
 class RegisterResponse(BaseModel):

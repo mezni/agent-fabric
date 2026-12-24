@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from agent_fabric.api.dependencies.authentication import (
     get_current_principal,
+    get_current_user,
     get_local_authentication_service,
 )
 from agent_fabric.api.schemas.authentication import (
@@ -51,7 +52,7 @@ async def register(
         ) from None
 
     return RegisterResponse(
-        user_id=user.id,
+        user_id=str(user.id),
         email=user.email.value,
         display_name=user.display_name,
         status=user.status.name,
@@ -86,9 +87,9 @@ async def login(
     response_model=CurrentIdentityResponse,
 )
 async def get_me(
-    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    principal: AuthenticatedPrincipal = Depends(get_current_user),
 ) -> CurrentIdentityResponse:
     return CurrentIdentityResponse(
-        principal_id=principal.principal_id,
+        principal_id=str(principal.principal_id),
         principal_type=principal.principal_type.value,
     )
