@@ -77,8 +77,9 @@ class RetryExecutor:
                 )
                 # Check if we should retry based on policy
                 if not self._retry_policy.should_retry(
-                    attempt, last_exception,
-                    deadline_manager.get_remaining_deadline() * 1000  # convert to ms
+                    attempt,
+                    last_exception,
+                    deadline_manager.get_remaining_deadline() * 1000,  # convert to ms
                 ):
                     break  # No more retries
 
@@ -106,8 +107,9 @@ class RetryExecutor:
 
                 # Check if we should retry based on policy
                 if not self._retry_policy.should_retry(
-                    attempt, exc,
-                    deadline_manager.get_remaining_deadline() * 1000  # convert to ms
+                    attempt,
+                    exc,
+                    deadline_manager.get_remaining_deadline() * 1000,  # convert to ms
                 ):
                     break  # No more retries
 

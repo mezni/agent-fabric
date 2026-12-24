@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from agent_fabric.core.llm.value_objects.generation_parameters import GenerationParameters
+from agent_fabric.core.llm.value_objects.generation_parameters import (
+    GenerationParameters,
+)
 from agent_fabric.core.llm.value_objects.message import LLMMessage, MessageRole
 
 from agent_fabric.adapters.llm.providers.openai.config import OpenAIConfig
@@ -72,7 +74,8 @@ class OpenAIRequestMapper:
         return api_request
 
     def _map_messages(
-        self, messages: tuple[LLMMessage, ...],
+        self,
+        messages: tuple[LLMMessage, ...],
     ) -> list[dict]:
         """Convert canonical messages to OpenAI format."""
         result = []
@@ -100,7 +103,8 @@ class OpenAIRequestMapper:
         return result
 
     def _map_parameters(
-        self, params: GenerationParameters,
+        self,
+        params: GenerationParameters,
     ) -> GenerationParameters:
         """Validate and return generation parameters.
 

@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
-from agent_fabric.core.llm.value_objects.generation_parameters import GenerationParameters
+from agent_fabric.core.llm.value_objects.generation_parameters import (
+    GenerationParameters,
+)
 from agent_fabric.core.llm.value_objects.message import LLMMessage, MessageRole
 
 

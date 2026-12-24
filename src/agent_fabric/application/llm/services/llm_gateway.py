@@ -16,7 +16,9 @@ from agent_fabric.application.security.secret_access_audit import SecretAccessAu
 from agent_fabric.application.llm.dto.llm_request import LLMRequest
 from agent_fabric.application.llm.dto.llm_response import LLMResponse
 from agent_fabric.core.llm.value_objects.execution_context import ExecutionContext
-from agent_fabric.core.llm.value_objects.model_access_decision import ModelAccessDecision
+from agent_fabric.core.llm.value_objects.model_access_decision import (
+    ModelAccessDecision,
+)
 from agent_fabric.core.llm.value_objects.timeout_policy import TimeoutPolicy
 from agent_fabric.core.llm.value_objects.retry_policy import RetryPolicy
 from agent_fabric.core.llm.value_objects.rate_limit_policy import RateLimitPolicy
@@ -383,13 +385,12 @@ class LLMGateway:
             # In a full implementation, we'd need to track the response
 
             # Build the canonical LLMResponse
-            from agent_fabric.application.llm.dto.llm_response import LLMResponse as LLMResponseModel
+            from agent_fabric.application.llm.dto.llm_response import (
+                LLMResponse as LLMResponseModel,
+            )
 
             # Determine provider model name
-            provider_model_name = (
-                resolved_model.provider_model_name
-                or "gpt-3.5-turbo"
-            )
+            provider_model_name = resolved_model.provider_model_name or "gpt-3.5-turbo"
 
             return LLMResponse(
                 request_id=request.request_id,

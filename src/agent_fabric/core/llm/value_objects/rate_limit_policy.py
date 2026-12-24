@@ -36,9 +36,7 @@ class TimeoutPolicy:
             raise ValueError("provider_seconds must be non-negative")
         # The total timeout must be the largest
         if self.total_seconds < self.provider_seconds:
-            raise ValueError(
-                "total_seconds must be >= provider_seconds"
-            )
+            raise ValueError("total_seconds must be >= provider_seconds")
 
 
 @dataclass
@@ -103,6 +101,7 @@ class RetryPolicy:
         # Apply jitter if enabled
         if self.jitter:
             import random
+
             # Add +/- 25% jitter
             jitter_factor = random.uniform(0.75, 1.25)
             delay *= jitter_factor
@@ -168,7 +167,11 @@ class RetryPolicy:
         # Do not retry provider authentication failures
         if any(
             keyword in error_msg
-            for keyword in ["provider.authentication", "credential", "authentication.failed"]
+            for keyword in [
+                "provider.authentication",
+                "credential",
+                "authentication.failed",
+            ]
         ):
             return False
 
@@ -184,9 +187,7 @@ class RetryPolicy:
             "service.unavailable",
         ]
 
-        is_transient = any(
-            keyword in error_msg for keyword in transient_keywords
-        )
+        is_transient = any(keyword in error_msg for keyword in transient_keywords)
 
         return is_transient
 
@@ -239,20 +240,18 @@ class RateLimitPolicy:
         self, provider_id: str, default: int | None = None
     ) -> int | None:
         """Get the requests-per-minute limit for a specific provider."""
-        return self.provider_requests_per_minute.get(
-            provider_id, default
-        )
+        return self.provider_requests_per_minute.get(provider_id, default)
 
     def get_provider_token_limit(
         self, provider_id: str, default: int | None = None
     ) -> int | None:
         """Get the tokens-per-minute limit for a specific provider."""
-        return self.provider_tokens_per_minute.get(
-            provider_id, default
-        )
+        return self.provider_tokens_per_minute.get(provider_id, default)
 
     def get_tenant_limit(
-        self, tenant_id: str, direction: str = "requests",
+        self,
+        tenant_id: str,
+        direction: str = "requests",
         default: int | None = None,
     ) -> int | None:
         """Get the rate limit for a specific tenant.

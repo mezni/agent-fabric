@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from agent_fabric.core.llm.value_objects.generation_parameters import GenerationParameters
+from agent_fabric.core.llm.value_objects.generation_parameters import (
+    GenerationParameters,
+)
 from agent_fabric.core.llm.value_objects.message import LLMMessage, MessageRole
 from agent_fabric.core.llm.value_objects.token_usage import TokenUsage
 from agent_fabric.application.llm.dto.llm_response import LLMResponse
@@ -58,7 +60,9 @@ class OpenAIResponseMapper:
 
         # Provider and model identifiers
         provider_name = "openai"
-        provider_model_name = self._extract_provider_model_name(provider_response, model)
+        provider_model_name = self._extract_provider_model_name(
+            provider_response, model
+        )
 
         # Build and return the canonical response
         return LLMResponse(
@@ -81,9 +85,9 @@ class OpenAIResponseMapper:
         """
         try:
             # Handle both completion and chat completion formats
-            if hasattr(response, 'choices') and len(response.choices) > 0:
+            if hasattr(response, "choices") and len(response.choices) > 0:
                 choice = response.choices[0]
-                if hasattr(choice, 'message') and hasattr(choice.message, 'content'):
+                if hasattr(choice, "message") and hasattr(choice.message, "content"):
                     content = choice.message.content
                     if content:
                         return content
@@ -95,9 +99,9 @@ class OpenAIResponseMapper:
     def _extract_finish_reason(self, response: object) -> str:
         """Extract the finish reason from the provider response."""
         try:
-            if hasattr(response, 'choices') and len(response.choices) > 0:
+            if hasattr(response, "choices") and len(response.choices) > 0:
                 choice = response.choices[0]
-                if hasattr(choice, 'finish_reason'):
+                if hasattr(choice, "finish_reason"):
                     return choice.finish_reason
                 # Default finish reason
                 return "stop"
@@ -118,14 +122,16 @@ class OpenAIResponseMapper:
         - If usage is available, map to TokenUsage value object
         """
         try:
-            if hasattr(response, 'usage') and response.usage is not None:
+            if hasattr(response, "usage") and response.usage is not None:
                 usage = response.usage
                 # Map OpenAI token usage to Agent Fabric TokenUsage
-                input_tokens = getattr(usage, 'prompt_tokens', 0) or 0
-                output_tokens = getattr(usage, 'completion_tokens', 0) or 0
-                total_tokens = getattr(usage, 'total_tokens', None)
+                input_tokens = getattr(usage, "prompt_tokens", 0) or 0
+                output_tokens = getattr(usage, "completion_tokens", 0) or 0
+                total_tokens = getattr(usage, "total_tokens", None)
 
-                from agent_fabric.core.llm.value_objects.token_usage import TokenUsage as FatTokenUsage
+                from agent_fabric.core.llm.value_objects.token_usage import (
+                    TokenUsage as FatTokenUsage,
+                )
 
                 return FatTokenUsage(
                     input_tokens=input_tokens,
@@ -138,7 +144,9 @@ class OpenAIResponseMapper:
         return None
 
     def _extract_provider_model_name(
-        self, response: object, model: "ResolvedModel",
+        self,
+        response: object,
+        model: "ResolvedModel",
     ) -> str:
         """Extract the provider model name from the response or model config.
 
@@ -153,7 +161,7 @@ class OpenAIResponseMapper:
 
         # Fall back to extracting from provider response model name
         try:
-            if hasattr(response, 'model'):
+            if hasattr(response, "model"):
                 return str(response.model)
         except Exception:
             pass

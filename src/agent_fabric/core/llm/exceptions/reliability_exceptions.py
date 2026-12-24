@@ -28,8 +28,10 @@ class TimeoutError(ReliabilityError):
 
     def __str__(self) -> str:
         if self.remaining_deadline is not None:
-            return f"TimeoutError: {self.message} (type: {self.timeout_type}, " \
-                   f"remaining deadline: {self.remaining_deadline}ms)"
+            return (
+                f"TimeoutError: {self.message} (type: {self.timeout_type}, "
+                f"remaining deadline: {self.remaining_deadline}ms)"
+            )
         return f"TimeoutError: {self.message} (type: {self.timeout_type})"
 
 
@@ -49,8 +51,10 @@ class RateLimitError(ReliabilityError):
 
     def __str__(self) -> str:
         if self.retry_after is not None:
-            return f"RateLimitError: {self.message} (scope: {self.scope}, " \
-                   f"retry after: {self.retry_after}s)"
+            return (
+                f"RateLimitError: {self.message} (scope: {self.scope}, "
+                f"retry after: {self.retry_after}s)"
+            )
         return f"RateLimitError: {self.message} (scope: {self.scope})"
 
 
@@ -69,8 +73,10 @@ class CircuitBreakerError(ReliabilityError):
     provider_id: str
 
     def __str__(self) -> str:
-        return f"CircuitBreakerError: {self.message} (state: {self.circuit_state}, " \
-               f"provider: {self.provider_id})"
+        return (
+            f"CircuitBreakerError: {self.message} (state: {self.circuit_state}, "
+            f"provider: {self.provider_id})"
+        )
 
 
 @dataclass
@@ -90,5 +96,7 @@ class ConcurrencyError(ReliabilityError):
     max_count: int
 
     def __str__(self) -> str:
-        return f"ConcurrencyError: {self.message} (scope: {self.scope}, " \
-               f"current: {self.current_count}/{self.max_count})"
+        return (
+            f"ConcurrencyError: {self.message} (scope: {self.scope}, "
+            f"current: {self.current_count}/{self.max_count})"
+        )

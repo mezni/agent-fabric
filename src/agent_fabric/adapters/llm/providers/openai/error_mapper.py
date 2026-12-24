@@ -73,11 +73,16 @@ class OpenAIErrorMapper:
         # (Would need status code from the original API call)
 
         # Default: check if it's already a known exception type
-        if isinstance(exc, (ProviderAuthenticationError,
-                           ProviderRateLimitError,
-                           ProviderTimeoutError,
-                           ProviderUnavailableError,
-                           ProviderResponseError)):
+        if isinstance(
+            exc,
+            (
+                ProviderAuthenticationError,
+                ProviderRateLimitError,
+                ProviderTimeoutError,
+                ProviderUnavailableError,
+                ProviderResponseError,
+            ),
+        ):
             return exc
 
         # Map by generic exception type based on message content

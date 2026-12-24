@@ -67,6 +67,7 @@ class RetryPolicy:
         # Apply jitter if enabled
         if self.jitter:
             import random
+
             # Add +/- 25% jitter
             jitter_factor = random.uniform(0.75, 1.25)
             delay *= jitter_factor
@@ -131,8 +132,7 @@ class RetryPolicy:
 
         # Do not retry provider authentication failures
         if any(
-            keyword in error_msg
-            for keyword in ["credential", "authentication.failed"]
+            keyword in error_msg for keyword in ["credential", "authentication.failed"]
         ):
             return False
 
@@ -148,8 +148,6 @@ class RetryPolicy:
             "service.unavailable",
         ]
 
-        is_transient = any(
-            keyword in error_msg for keyword in transient_keywords
-        )
+        is_transient = any(keyword in error_msg for keyword in transient_keywords)
 
         return is_transient

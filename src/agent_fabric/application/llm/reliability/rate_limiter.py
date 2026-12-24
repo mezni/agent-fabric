@@ -75,8 +75,7 @@ class RateLimiter:
 
             # Check provider-specific limits
             provider_error = await self._check_provider_limit(
-                tenant_id, provider_id, request_type, estimated_tokens,
-                current_time
+                tenant_id, provider_id, request_type, estimated_tokens, current_time
             )
             if provider_error:
                 return provider_error
@@ -134,8 +133,11 @@ class RateLimiter:
         return None
 
     async def _check_provider_limit(
-        self, tenant_id: str, provider_id: str,
-        request_type: str, estimated_tokens: int,
+        self,
+        tenant_id: str,
+        provider_id: str,
+        request_type: str,
+        estimated_tokens: int,
         current_time: float,
     ) -> Optional[RateLimitError]:
         """Check provider-specific rate limits."""
@@ -156,9 +158,14 @@ class RateLimiter:
 
         # Determine which limit to check
         if request_type == "request":
-            limit = provider_request_limit or self._policy.default_provider_requests_per_minute
+            limit = (
+                provider_request_limit
+                or self._policy.default_provider_requests_per_minute
+            )
         else:
-            limit = provider_token_limit or self._policy.default_provider_tokens_per_minute
+            limit = (
+                provider_token_limit or self._policy.default_provider_tokens_per_minute
+            )
 
         if limit <= 0:
             return None  # No limit configured
@@ -182,8 +189,11 @@ class RateLimiter:
         return None
 
     async def _check_tenant_limit(
-        self, tenant_id: str, request_type: str,
-        estimated_tokens: int, current_time: float,
+        self,
+        tenant_id: str,
+        request_type: str,
+        estimated_tokens: int,
+        current_time: float,
     ) -> Optional[RateLimitError]:
         """Check tenant-specific rate limits."""
         request_limit = self._policy.get_tenant_limit(tenant_id, "requests")
@@ -228,8 +238,11 @@ class RateLimiter:
         return None
 
     async def _check_agent_limit(
-        self, agent_id: str, request_type: str,
-        estimated_tokens: int, current_time: float,
+        self,
+        agent_id: str,
+        request_type: str,
+        estimated_tokens: int,
+        current_time: float,
     ) -> Optional[RateLimitError]:
         """Check agent-specific rate limits."""
         key = f"agent:{agent_id}"
@@ -261,7 +274,10 @@ class RateLimiter:
         return None
 
     def _increment_counter(
-        self, request_type: str, estimated_tokens: int, current_time: float,
+        self,
+        request_type: str,
+        estimated_tokens: int,
+        current_time: float,
     ) -> None:
         """Increment the appropriate counter after a request is approved.
 

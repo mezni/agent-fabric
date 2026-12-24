@@ -43,6 +43,4 @@ class TimeoutPolicy:
             raise ValueError("provider_seconds must be non-negative")
         # The total timeout must be the largest
         if self.total_seconds < self.provider_seconds:
-            raise ValueError(
-                "total_seconds must be >= provider_seconds"
-            )
+            raise ValueError("total_seconds must be >= provider_seconds")

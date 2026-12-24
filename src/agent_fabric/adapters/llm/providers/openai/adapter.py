@@ -8,7 +8,9 @@ import openai
 from agent_fabric.core.llm.entities.logical_model import LogicalModel
 from agent_fabric.core.llm.value_objects.model_reference import ModelReference
 from agent_fabric.core.llm.value_objects.execution_context import ExecutionContext
-from agent_fabric.core.llm.value_objects.generation_parameters import GenerationParameters
+from agent_fabric.core.llm.value_objects.generation_parameters import (
+    GenerationParameters,
+)
 from agent_fabric.core.llm.ports.llm_provider import LLMProvider, ProviderHealth
 from agent_fabric.core.llm.entities.provider_definition import ProviderDefinition
 
@@ -16,13 +18,23 @@ from agent_fabric.application.llm.dto.llm_request import LLMRequest
 from agent_fabric.application.llm.dto.llm_response import LLMResponse
 
 from agent_fabric.adapters.llm.providers.openai.config import OpenAIConfig
-from agent_fabric.adapters.llm.providers.openai.request_mapper import OpenAIRequestMapper
-from agent_fabric.adapters.llm.providers.openai.response_mapper import OpenAIResponseMapper
+from agent_fabric.adapters.llm.providers.openai.request_mapper import (
+    OpenAIRequestMapper,
+)
+from agent_fabric.adapters.llm.providers.openai.response_mapper import (
+    OpenAIResponseMapper,
+)
 from agent_fabric.adapters.llm.providers.openai.error_mapper import OpenAIErrorMapper
 
-from agent_fabric.core.security.value_objects.credential_access_context import CredentialAccessContext
-from agent_fabric.core.security.value_objects.credential_reference import CredentialReference
-from agent_fabric.core.security.value_objects.resolved_credential import ResolvedCredential
+from agent_fabric.core.security.value_objects.credential_access_context import (
+    CredentialAccessContext,
+)
+from agent_fabric.core.security.value_objects.credential_reference import (
+    CredentialReference,
+)
+from agent_fabric.core.security.value_objects.resolved_credential import (
+    ResolvedCredential,
+)
 
 from agent_fabric.core.llm.exceptions.llm_exceptions import (
     ProviderAuthenticationError,
@@ -245,27 +257,25 @@ class OpenAIProviderAdapter:
             from agent_fabric.core.llm.exceptions.llm_exceptions import (
                 ProviderAuthenticationError,
             )
-            raise ProviderAuthenticationError(
-                "Invalid OpenAI API key"
-            ) from e
+
+            raise ProviderAuthenticationError("Invalid OpenAI API key") from e
         except openai.RateLimitError as e:
             from agent_fabric.core.llm.exceptions.llm_exceptions import (
                 ProviderRateLimitError,
             )
-            raise ProviderRateLimitError(
-                "OpenAI rate limit exceeded"
-            ) from e
+
+            raise ProviderRateLimitError("OpenAI rate limit exceeded") from e
         except openai.APITimeoutError as e:
             from agent_fabric.core.llm.exceptions.llm_exceptions import (
                 ProviderTimeoutError,
             )
-            raise ProviderTimeoutError(
-                "OpenAI request timed out"
-            ) from e
+
+            raise ProviderTimeoutError("OpenAI request timed out") from e
         except openai.APIError as e:
             from agent_fabric.core.llm.exceptions.llm_exceptions import (
                 ProviderResponseError,
             )
+
             # Sanitize the error message - remove any potential credentials
             sanitized_message = self._sanitize_error_message(str(e))
             raise ProviderResponseError(sanitized_message) from e
@@ -274,6 +284,7 @@ class OpenAIProviderAdapter:
             from agent_fabric.core.llm.exceptions.llm_exceptions import (
                 ProviderResponseError,
             )
+
             raise ProviderResponseError(
                 f"OpenAI API error: {self._sanitize_error_message(str(e))}"
             ) from e
@@ -295,10 +306,13 @@ class OpenAIProviderAdapter:
         # This is a safety measure - real implementations should
         # ensure secrets never end up in error messages in the first place
         import re
+
         # Remove things that look like sk-... keys
-        sanitized = re.sub(r'sk-[a-zA-Z0-9]{48}', '[REDACTED]', sanitized)
+        sanitized = re.sub(r"sk-[a-zA-Z0-9]{48}", "[REDACTED]", sanitized)
         # Remove bearer token patterns
-        sanitized = re.sub(r'(?:bearer[^\n]{0,30})', '[REDACTED]', sanitized, flags=re.I)
+        sanitized = re.sub(
+            r"(?:bearer[^\n]{0,30})", "[REDACTED]", sanitized, flags=re.I
+        )
 
         return sanitized.strip()
 
@@ -315,8 +329,11 @@ class OpenAIProviderAdapter:
             # Make a minimal API call to check liveness
             # Using a small, lightweight request
             response = await self._call_provider(
-                {"model": "gpt-3.5-turbo", "messages": [{"role": "user", "content": "ping"}],
-                 "max_tokens": 1},
+                {
+                    "model": "gpt-3.5-turbo",
+                    "messages": [{"role": "user", "content": "ping"}],
+                    "max_tokens": 1,
+                },
                 api_key="dummy",  # Will be overridden in _call_provider
             )
             # If we get here, the API is available
@@ -328,6 +345,7 @@ class OpenAIProviderAdapter:
             )
         except Exception as e:
             from agent_fabric.core.llm.ports.llm_provider import ProviderHealth
+
             return ProviderHealth(
                 status="error",
                 diagnostic_code=f"openai_unhealthy: {self._sanitize_error_message(str(e))}",
