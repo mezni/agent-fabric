@@ -1,8 +1,0 @@
-# Agent Fabric Database Migrations
-
-Database schema changes are managed exclusively through Alembic.
-
-## Create a migration
-
-```bash
-make db-revision MSG="describe schema change"
